@@ -4,15 +4,24 @@ A Raspberry Pi that **teaches itself to dock a space capsule with a space statio
 
 It uses **evolution** and **tiny neural networks**, written from scratch in plain Python. You only need the Pi. There are no packages to install and no extra hardware.
 
+![Docked!](docs/images/docked.jpg)
+
 ## Features
 
 - **🧠 Learns by itself:** generations of AI pilots try to dock. The best ones survive and have "children" with small random changes. Nobody tells it how to fly.
 - **🚀 Real physics:** thrusters, momentum, spin and limited fuel. In space nothing slows you down, so you have to brake.
 - **🎯 7 levels:** from a short final approach, to drifting and spinning from 100 m away, to real astronaut rules (touch the port at 0.1 m/s), to flying all the way around the station.
-- **👀 Watch it fly:** replays of the best pilot of each generation, with thruster flames and live readings.
+- **🌍 Realistic look:** a space station with solar arrays, radiators and docking lights, Earth turning below with clouds and city lights, thruster exhaust, and a capture animation when it docks.
+- **👀 Watch it fly:** replays of the best pilot of each generation, with live readings.
+- **🐝 Swarm:** watch every pilot of a generation fly at once.
+- **🆚 Then vs now:** generation 1 and today's champion, side by side.
+- **🎥 Docking camera:** the view from the capsule's nose, with a crosshair and a docking target, like real astronauts use.
 - **📼 Highlight reel:** replays of the big moments: generation 1, the first docking ever, every level-up.
 - **🧠 See inside its brain:** a live picture of the neural network, with neurons lighting up as it flies.
 - **🎮 Race the AI:** fly the capsule yourself with the keyboard (or buttons on a phone) against the AI's ghost. Can you beat it?
+- **🏆 Leaderboard:** the top 10 race scores for each level, saved on the Pi.
+- **📱 Phone alerts:** your phone buzzes when it docks for the first time and at every level-up.
+- **🔊 Sound effects:** thrusters, the docking clunk, crashes and warning beeps, all made by code.
 - **📈 Charts:** its score and docking rate over every generation, with each level-up marked.
 - **🧪 Experiments:** change the number of neurons, the population or the mutations, start over, and see what happens.
 - **Runs by itself:** starts when the Pi boots, saves its progress, rests if the Pi gets too hot, and runs next to your other Pi projects.
@@ -32,6 +41,7 @@ It uses **evolution** and **tiny neural networks**, written from scratch in plai
 | 4 | [Experiments](docs/04-experiments.md) | Things to change and test, like a real AI researcher |
 | 5 | [Troubleshooting](docs/05-troubleshooting.md) | Every problem we've seen and how to fix it |
 | 6 | [Build log: problems we hit](docs/06-build-log.md) | The real problems that came up while building this, and how they were fixed |
+| 7 | [More ways to watch (and play)](docs/07-more-ways-to-watch.md) | Swarm, then vs now, the docking camera, the leaderboard, phone alerts and sound |
 
 ## Quick install (if your Pi is already set up)
 
@@ -68,7 +78,8 @@ It uses port **8090**, so it runs on the same Pi as the [Pi Stock Tracker](https
 | `sim.py` | The game: the capsule, the station, the physics, the levels and the scoring |
 | `index.html` | The website: replays, race mode, the brain picture and the charts |
 | `setup-autostart.sh` | Makes it start by itself when the Pi boots |
-| `data/` | Made on your Pi: the population, the history (`history.csv`) and the replays. Never uploaded to GitHub |
+| `docs/images/` | Screenshots for this page |
+| `data/` | Made on your Pi: the population, the history (`history.csv`), the replays and the leaderboard. Never uploaded to GitHub |
 
 ## License
 

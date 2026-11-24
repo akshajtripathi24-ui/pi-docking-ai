@@ -33,6 +33,17 @@ def evaluate(job):
     return total / len(starts), docked
 
 
+def fly_compact(job):
+    """Runs in a helper process: one pilot flies, and a short version of its path comes back (for the swarm view)."""
+    weights, hidden, start = job
+    score, result, details = sim.fly(Brain(weights, hidden), start, record=True)
+    path = details["path"]
+    every = max(1, len(path) // 300)                  # at most about 300 points per pilot
+    pts = path[::every] + ([path[-1]] if (len(path) - 1) % every else [])
+    return {"result": result, "score": round(score, 1), "every": every,
+            "path": [[round(p[0], 2), round(p[1], 2), round(p[2], 3), round(p[6], 1)] for p in pts]}
+
+
 def worker_setup():
     """Runs once in each helper process."""
     try:
@@ -82,6 +93,9 @@ class Trainer:
         self.paused = settings.get("paused", False)
         self.hot = False
         self.speed = []              # recent seconds per generation
+        self.last = None             # the pilots of the newest generation and where they started (for the swarm view)
+        self.swarm_cache = {}
+        self.on_milestone = None     # set by server.py, to send phone alerts
         self.state = _read_json(self.state_file, None)
         self.replays = _read_json(self.replay_file, {"latest": None, "milestones": []})
         self.saved_at = time.time()
@@ -164,6 +178,7 @@ class Trainer:
         best, champ_docked = results[best_i]
         avg = sum(r[0] for r in results) / len(results)
         all_docked = sum(r[1] for r in results)
+        self.last = {"population": st["population"], "start": starts[0], "level": level, "gen": st["gen"] + 1, "hidden": hidden}
         champion = Brain(st["population"][best_i], hidden)
         score, result, details = sim.fly(champion, starts[0], record=True)   # a replay to watch
         gen = st["gen"] + 1
@@ -218,6 +233,11 @@ class Trainer:
             if milestones or time.time() - self.saved_at > SAVE_EVERY:
                 self._save(replays=bool(milestones))
         self.speed = (self.speed + [time.time() - t0])[-20:]
+        if milestones and self.on_milestone:
+            try:
+                self.on_milestone(milestones, gen, level)
+            except Exception as e:
+                print("milestone alert failed:", e, flush=True)
 
     @staticmethod
     def _trim(ms):
@@ -259,10 +279,54 @@ class Trainer:
             return [{"key": m["id"] + ":" + m["title"], "title": m["title"], "gen": m["gen"], "level": m["level"],
                      "result": m["result"]} for m in self.replays["milestones"]]
 
-    def challenge(self, level):
-        """A starting position for "Race the AI", and how the current champion flies it."""
+    def swarm(self, which="latest"):
+        """Every pilot of the newest generation flying from the same spot. which="random": brand-new random brains,
+        just like generation 1, from the same spot (for comparing)."""
+        last = self.last
+        if not last:
+            return None
+        key = (which, last["gen"])
+        if key not in self.swarm_cache:
+            if which == "random":
+                rng = random.Random(1)
+                pop = [Brain(hidden=last["hidden"], rng=rng).w for _ in last["population"]]
+            else:
+                pop = last["population"]
+            pilots = self.pool.map(fly_compact, [(w, last["hidden"], last["start"]) for w in pop])
+            self.swarm_cache = {key: {"gen": last["gen"], "level": last["level"], "which": which, "start": last["start"], "pilots": pilots}}
+        return self.swarm_cache[key]
+
+    def pilot_for(self, level):
+        """The best pilot for a level: the one that mastered it (if it has), otherwise the newest champion.
+        (After lots of practice on level 7, the newest one flies slowly, because level 7 gives it more time.)"""
         with self.lock:
             latest = self.replays["latest"]
+            if level < self.state["level"]:
+                m = next((m for m in self.replays["milestones"] if m["title"].startswith("Mastered level %d:" % (level + 1))), None)
+                if m:
+                    return m
+            return latest
+
+    def then_vs_now(self, level):
+        """Generation 1's best pilot and today's champion, flying from the same starting spot."""
+        latest = self.pilot_for(level)
+        with self.lock:
+            first = next((m for m in self.replays["milestones"] if m["gen"] == 1), None)
+        if not latest:
+            return None
+        start = sim.random_start(level, self.rng)
+        out = {"start": start, "level": level}
+        for name, rep in (("then", first), ("now", latest)):
+            if rep is None:
+                continue
+            score, result, details = sim.fly(Brain(rep["weights"], rep["hidden"]), start, record=True)
+            out[name] = {"gen": rep["gen"], "score": round(score, 1), "result": result, "time": details["time"],
+                         "fuel": details["fuel"], "path": details["path"]}
+        return out
+
+    def challenge(self, level):
+        """A starting position for "Race the AI", and how the current champion flies it."""
+        latest = self.pilot_for(level)
         if not latest:
             return None
         start = sim.random_start(level, self.rng)

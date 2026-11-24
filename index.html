@@ -9,24 +9,24 @@
 :root{--bg:#070b16;--card:#0f172a;--line:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--accent:#22d3ee;--good:#4ade80;--warn:#fbbf24;--bad:#f87171;--best:#3987e5;--avg:#d95926}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#0b1430 0%,var(--bg) 60%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
-header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 header h1{font-size:20px;margin:0;font-weight:800}
 .pill{font-size:12px;padding:4px 10px;border-radius:999px;background:#0b2530;color:var(--accent);border:1px solid #155e75}
 .pill.warn{background:#2a1f05;color:var(--warn);border-color:#854d0e}
 .pill.off{background:#1f2937;color:var(--muted);border-color:#334155}
-header .right{margin-left:auto}
+header .right{margin-left:auto;display:flex;gap:8px}
 main{max-width:1200px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:2fr 1fr}
 @media(max-width:900px){main{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
 .card h2{font-size:15px;margin:0 0 12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .full{grid-column:1/-1}
 .muted{color:var(--muted);font-size:14px}
-button,select{font-family:inherit}
+button,select,input{font-family:inherit}
 button{background:var(--accent);color:#04131a;border:0;border-radius:8px;padding:8px 13px;font-weight:800;cursor:pointer;font-size:14px}
 button.ghost{background:transparent;color:var(--accent);border:1px solid #155e75}
 button.small{padding:5px 10px;font-size:13px}
 button:disabled{opacity:.4;cursor:default}
-select,input[type=number]{padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:#0b1222;color:var(--text);font-size:14px}
+select,input[type=number],input[type=text]{padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:#0b1222;color:var(--text);font-size:14px}
 .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .tabs button{background:transparent;color:var(--muted);border:1px solid var(--line)}
 .tabs button.on{background:#0b2530;color:var(--accent);border-color:#155e75}
@@ -55,10 +55,14 @@ select,input[type=number]{padding:7px 9px;border-radius:8px;border:1px solid var
 label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:120px}
 .row input{width:100%}
+.check{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
 .msg{font-size:13px;margin-top:8px;min-height:18px}
 kbd{background:#0b1222;border:1px solid #334155;border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:12px;font-family:inherit}
 details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:8px}
-table{border-collapse:collapse;font-size:13px;width:100%}td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+table{border-collapse:collapse;font-size:13px;width:100%}td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:600}
+tr.me td{background:#0b2530}
+code{background:#0b1222;border:1px solid var(--line);padding:3px 7px;border-radius:6px;font-size:14px;word-break:break-all}
+.save{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}footer a{color:var(--muted)}
 </style>
 </head>
@@ -66,30 +70,50 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}footer a
 <header>
   <h1>🛸 Pi Docking AI</h1>
   <span class="pill" id="status">Connecting…</span>
-  <div class="right"><button class="ghost small" id="pause">⏸️ Pause training</button></div>
+  <div class="right"><button class="ghost small" id="sound" title="Sound effects">🔇 Sound off</button><button class="ghost small" id="pause">⏸️ Pause training</button></div>
 </header>
 <main>
   <section class="card">
-    <div class="tabs"><button id="tabwatch" class="on">👀 Watch the AI</button><button id="tabrace">🎮 Race the AI</button></div>
+    <div class="tabs">
+      <button id="tab-watch" class="on">👀 Watch the AI</button><button id="tab-swarm">🐝 Swarm</button><button id="tab-then">🆚 Then vs now</button><button id="tab-race">🎮 Race the AI</button>
+    </div>
     <canvas id="view" width="800" height="480" aria-label="The capsule and the space station"></canvas>
-    <div class="bar" id="watchbar">
+    <div class="bar" id="bar-watch">
       <button class="small" id="play">⏸️</button>
       <button class="ghost small" id="again">⟲ Replay</button>
       <select id="speed" aria-label="Replay speed"><option value="1">1× speed</option><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option><option value="16">16×</option></select>
       <select id="which" aria-label="Which flight to watch" style="flex:1;min-width:180px"><option value="latest">Latest champion (updates by itself)</option></select>
+      <button class="ghost small" id="cam">🎥 Docking camera: on</button>
     </div>
-    <div id="racebar" style="display:none">
+    <div id="bar-swarm" style="display:none">
+      <div class="bar">
+        <select id="swarmwhich" aria-label="Which pilots"><option value="latest">The newest generation</option><option value="random">Random brains (like generation 1)</option></select>
+        <button class="small" id="swarmgo">▶ Fly the swarm</button>
+        <select id="swarmspeed" aria-label="Swarm speed"><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option></select>
+      </div>
+      <p class="muted" style="margin:8px 0 0" id="swarmnote">Every pilot of the newest generation, all starting from the same spot. Green ones docked, red ones crashed, gray ones missed.</p>
+    </div>
+    <div id="bar-then" style="display:none">
+      <div class="bar">
+        <select id="thenlevel" aria-label="Level"></select>
+        <button class="small" id="thengo">🎬 New start</button>
+        <select id="thenspeed" aria-label="Speed"><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option></select>
+      </div>
+      <p class="muted" style="margin:8px 0 0" id="thennote">Left: the best pilot from generation 1. Right: today's champion. Same starting spot, same rules.</p>
+    </div>
+    <div id="bar-race" style="display:none">
       <div class="bar">
         <select id="racelevel" aria-label="Level to race"></select>
         <select id="racespeed" aria-label="Game speed"><option value="1">Real speed</option><option value="2" selected>2× speed</option><option value="3">3× speed</option></select>
         <button id="racestart">🚀 Start race</button>
       </div>
-      <p class="muted" style="margin:8px 0 0">Keys: <kbd>↑</kbd> main thrusters, <kbd>↓</kbd> brake, <kbd>←</kbd> <kbd>→</kbd> turn, <kbd>A</kbd> <kbd>D</kbd> slide sideways. The see-through capsule is the AI. Touch the port gently, straight and centered!</p>
+      <p class="muted" style="margin:8px 0 0">Keys: <kbd>↑</kbd> main thrusters, <kbd>↓</kbd> brake, <kbd>←</kbd> <kbd>→</kbd> turn, <kbd>A</kbd> <kbd>D</kbd> slide sideways. The see-through capsule is the AI. Use the docking camera (bottom right): put the white cross in the middle of the target!</p>
       <div class="pad" id="pad">
         <button data-k="side-">◀ slide</button><button data-k="fwd">▲ thrust</button><button data-k="side+">slide ▶</button>
         <button data-k="turnL">↺ turn</button><button data-k="rev">▼ brake</button><button data-k="turnR">turn ↻</button>
       </div>
       <div class="msg" id="raceresult"></div>
+      <div class="save" id="savebox"><input type="text" id="racename" maxlength="20" placeholder="Your name or nickname"><button class="small" id="savescore">🏆 Save to the leaderboard</button></div>
     </div>
   </section>
 
@@ -152,12 +176,31 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}footer a
   </section>
 
   <section class="card">
+    <h2>🏆 Race leaderboard</h2>
+    <select id="boardlevel" aria-label="Leaderboard level" style="width:100%"></select>
+    <div id="board" style="margin-top:10px"><p class="muted">Loading…</p></div>
+    <p class="muted" style="font-size:12px">The top 10 for each level, saved on the Pi. Using it in a video? Nicknames are best.</p>
+  </section>
+
+  <section class="card">
     <h2>How it learns</h2>
     <p class="muted"><b style="color:var(--text)">1.</b> A generation of pilots, each with a tiny random brain, tries to dock from the same starting spots.</p>
     <p class="muted"><b style="color:var(--text)">2.</b> Each pilot gets a score. Getting close helps, a gentle touch is better, and docking is best.</p>
     <p class="muted"><b style="color:var(--text)">3.</b> The best pilots survive. The rest are replaced by their "children": mixed brains with small random changes.</p>
     <p class="muted"><b style="color:var(--text)">4.</b> Repeat, thousands of times. Nobody tells it how to fly. It figures it out by trial and error, like evolution in nature.</p>
-    <p class="muted">When the best pilot docks every time for 3 generations in a row, it moves up a level. <a style="color:var(--accent)" href="https://github.com/akshajtripathi24-ui/pi-docking-ai/blob/main/docs/02-how-the-ai-learns.md" target="_blank">More about how it works</a></p>
+    <p class="muted">When the best pilot docks every time for 3 generations in a row, it moves up a level. Watch the <b>🐝 Swarm</b> to see a whole generation at once. <a style="color:var(--accent)" href="https://github.com/akshajtripathi24-ui/pi-docking-ai/blob/main/docs/02-how-the-ai-learns.md" target="_blank">More about how it works</a></p>
+  </section>
+
+  <section class="card">
+    <h2>📱 Phone alerts</h2>
+    <p class="muted">Get a buzz when the AI docks for the first time and every time it levels up. Install the free <b>ntfy</b> app, tap <b>+</b> and subscribe to:</p>
+    <p><code id="topic">-</code> <button class="ghost small" id="copytopic">Copy</button></p>
+    <div class="check"><input type="checkbox" id="alertson"><label for="alertson" style="margin:0">Send milestone alerts</label></div>
+    <label for="newtopic">Or use your own topic (like the one from your ISS tracker, to get all alerts in one place)</label>
+    <input type="text" id="newtopic" maxlength="64" placeholder="topic name" style="width:100%">
+    <div class="bar"><button class="small" id="savealerts">Save</button><button class="ghost small" id="testalert">Send a test</button></div>
+    <div class="msg" id="alertmsg"></div>
+    <p class="muted" style="font-size:12px">Keep the topic private: anyone who knows it can read your alerts.</p>
   </section>
 </main>
 <footer>A student project. Not affiliated with NASA. The physics is simplified (no gravity or orbit effects). <a href="https://github.com/akshajtripathi24-ui/pi-docking-ai" target="_blank">Code and guide on GitHub</a></footer>
@@ -169,9 +212,10 @@ const store = {get(k) { try { return localStorage.getItem(k); } catch (e) { retu
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const fmtDur = s => s < 60 ? Math.round(s) + ' s' : s < 3600 ? Math.round(s / 60) + ' min' : s < 86400 ? (s / 3600).toFixed(1) + ' h' : (s / 86400).toFixed(1) + ' days';
 const RESULT = {docked: '✅ DOCKED!', bumped: '💥 Hit the port too hard (or crooked)', crashed: '💥 Crashed into the station', lost: '💫 Lost in space', timeout: '⏱️ Out of time'};
+const SHORT = {docked: '✅ Docked', bumped: '💥 Too hard', crashed: '💥 Crashed', lost: '💫 Lost', timeout: '⏱️ Out of time'};
 let C = null;   // the game's rules, from the Pi
 
-// ---------------------------------------------------------------- the physics (the same as sim.py, so you can fly too)
+// ================================================================ the physics (the same as sim.py, so you can fly too)
 const nose = s => [s.x - C.nose * Math.sin(s.a), s.y + C.nose * Math.cos(s.a)];
 const lim = s => C.levels[s.level].limits || C.game_limits;
 const tilt = s => ((s.a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
@@ -189,12 +233,12 @@ function step(s, f, sd, r) {
   s.t += C.dt;
   return [f, sd, r];
 }
-function contactQuality(s) { const q = contactScores(s); return 0.5 * q.reduce((a, b) => a + b) / q.length + 0.5 * Math.min(...q); }
 function contactScores(s) {
   const [nx] = nose(s), L = lim(s);
   return [[Math.max(0, s.vy), L.speed], [Math.abs(nx), L.offset], [Math.abs(s.vx), L.side_speed], [Math.abs(tilt(s)), L.angle * Math.PI / 180], [Math.abs(s.w), L.spin]]
     .map(([v, l]) => Math.min(1, l / Math.max(v, 1e-9)));
 }
+function contactQuality(s) { const q = contactScores(s); return 0.5 * q.reduce((a, b) => a + b) / q.length + 0.5 * Math.min(...q); }
 function check(s) {
   const [nx, ny] = nose(s);
   if (ny >= 0 && Math.abs(nx) <= 3 && ny < 1) return Math.min(...contactScores(s)) >= 1 ? 'docked' : 'bumped';
@@ -207,7 +251,7 @@ function finalScore(s, result, d0, dmin) {
   const [nx, ny] = nose(s), dist = Math.hypot(nx, ny), speed = Math.hypot(s.vx, s.vy);
   if (result === 'docked') return 100 + 20 * s.fuel / 100 + 10 * (1 - s.t / maxTime(s));
   if (result === 'bumped') return 70 + 25 * contactQuality(s);
-  let sc = 30 * (1 - Math.min(1, dmin / d0)) + 30 * Math.exp(-dist / 8) / (1 + 3 * speed) + 5 * Math.exp(-dist / 8) * Math.max(0, Math.cos(s.a));
+  const sc = 30 * (1 - Math.min(1, dmin / d0)) + 30 * Math.exp(-dist / 8) / (1 + 3 * speed) + 5 * Math.exp(-dist / 8) * Math.max(0, Math.cos(s.a));
   return result === 'crashed' || result === 'lost' ? sc * 0.5 : sc;
 }
 const senses = s => { const [nx, ny] = nose(s); return [nx / 50, ny / 50, s.vx / 2, s.vy / 2, Math.sin(s.a), Math.cos(s.a), s.w, s.fuel / 100]; };
@@ -219,62 +263,277 @@ function think(w, H, inp) {   // the same tiny neural network as brain.py
 }
 const fromPath = (p, level, t) => ({x: p[0], y: p[1], a: p[2], vx: p[3], vy: p[4], w: p[5], fuel: p[9], f: p[6], sd: p[7], r: p[8], level, t});
 
-// ---------------------------------------------------------------- drawing
+// ================================================================ sound effects (made with code, no sound files)
+const Sound = {
+  ctx: null, on: store.get('sound') === '1',
+  start() {
+    if (this.ctx) return;
+    try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    const c = this.ctx, buf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;     // white noise: the sound of gas rushing out
+    this.noise = buf;
+    this.master = c.createGain(); this.master.gain.value = 0.35; this.master.connect(c.destination);
+    const loop = (type, freq, q) => { const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+      const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; const g = c.createGain(); g.gain.value = 0;
+      src.connect(f); f.connect(g); g.connect(this.master); src.start(); return g; };
+    this.hiss = loop('bandpass', 2200, 0.8);      // small thrusters
+    this.rumble = loop('lowpass', 180, 1);        // main thrusters
+  },
+  thrust(main, small) {
+    if (!this.ctx || !this.on) return;
+    const t = this.ctx.currentTime;
+    this.rumble.gain.setTargetAtTime(Math.min(1, main) * 0.9, t, 0.05);
+    this.hiss.gain.setTargetAtTime(Math.min(1, small) * 0.25, t, 0.04);
+  },
+  quiet() { if (this.ctx) { const t = this.ctx.currentTime; this.rumble.gain.setTargetAtTime(0, t, 0.05); this.hiss.gain.setTargetAtTime(0, t, 0.05); } },
+  tone(freq, len, type, vol, slide) {
+    if (!this.ctx || !this.on) return;
+    const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + len);
+    g.gain.setValueAtTime(vol || 0.3, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + len + 0.05);
+  },
+  burst(len, freq, vol) {
+    if (!this.ctx || !this.on) return;
+    const c = this.ctx, t = c.currentTime, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = this.noise; f.type = 'lowpass'; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    src.connect(f); f.connect(g); g.connect(this.master); src.start(t); src.stop(t + len + 0.05);
+  },
+  clunk() { this.tone(90, 0.35, 'sine', 0.6, 45); this.burst(0.08, 3000, 0.25); setTimeout(() => this.tone(140, 0.2, 'triangle', 0.3, 70), 180); },
+  crash() { this.burst(0.7, 900, 0.8); this.tone(60, 0.6, 'sawtooth', 0.25, 30); },
+  bump() { this.tone(110, 0.25, 'square', 0.25, 55); this.burst(0.15, 1500, 0.4); },
+  beep() { this.tone(1046, 0.09, 'square', 0.12); },
+  chime() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.35, 'triangle', 0.25), i * 120)); },
+  ending(result) { this.quiet(); if (result === 'docked') this.clunk(); else if (result === 'crashed') this.crash(); else if (result === 'bumped') this.bump(); }
+};
+function showSound() { $('sound').textContent = Sound.on ? '🔊 Sound on' : '🔇 Sound off'; }
+$('sound').onclick = () => { Sound.on = !Sound.on; store.set('sound', Sound.on ? '1' : '0'); if (Sound.on) { Sound.start(); Sound.ctx && Sound.ctx.resume(); Sound.beep(); } else Sound.quiet(); showSound(); };
+document.addEventListener('pointerdown', () => { if (Sound.on) { Sound.start(); Sound.ctx && Sound.ctx.resume(); } }, {once: true});   // browsers only allow sound after a click
+
+// ================================================================ drawing: views and cameras
 const cv = $('view'), g = cv.getContext('2d');
-let W = 800, H = 480, cam = {x: 0, y: -20, half: 40};
-const stars = Array.from({length: 160}, () => [Math.random(), Math.random(), Math.random() * 1.3 + 0.2]);
+let W = 800, H = 480, V = null, clock = 0;
+const mkView = () => ({cam: {x: 0, y: -20, half: 40}, rect: [0, 0, 800, 480], shake: 0, ox: 0, oy: 0, parts: []});   // parts: exhaust and sparks
+const views = {main: mkView(), left: mkView(), right: mkView()};
 function resize() {
   const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 800;
-  W = w; H = Math.round(Math.max(300, Math.min(560, w * 0.62)));
+  W = w; H = Math.round(Math.max(320, Math.min(580, w * 0.62)));
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + 'px';
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  views.main.rect = [0, 0, W, H];
+  if (W < 600) { views.left.rect = [0, 0, W, H / 2]; views.right.rect = [0, H / 2, W, H / 2]; }
+  else { views.left.rect = [0, 0, W / 2, H]; views.right.rect = [W / 2, 0, W / 2, H]; }
 }
 window.addEventListener('resize', resize);
-function aimCamera(points, instant) {   // keep the capsule(s) and the port in view, zooming in for the close-up
-  let x1 = -6, x2 = 6, y1 = -6, y2 = 14;
-  points.forEach(([x, y]) => { x1 = Math.min(x1, x - 6); x2 = Math.max(x2, x + 6); y1 = Math.min(y1, y - 6); y2 = Math.max(y2, y + 6); });
-  const half = Math.max((x2 - x1) / 2, (y2 - y1) / 2 * W / H, 12), cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
-  const k = instant ? 1 : 0.06;
-  cam.x += (cx - cam.x) * k; cam.y += (cy - cam.y) * k; cam.half += (half - cam.half) * k;
+function aim(v, points, instant) {   // keep the capsule(s) and the port in view, zooming in for the close-up
+  let x1 = -7, x2 = 7, y1 = -7, y2 = 15;
+  points.forEach(([x, y]) => { x1 = Math.min(x1, x - 7); x2 = Math.max(x2, x + 7); y1 = Math.min(y1, y - 7); y2 = Math.max(y2, y + 7); });
+  const [, , rw, rh] = v.rect;
+  const half = Math.max((x2 - x1) / 2, (y2 - y1) / 2 * rw / rh, 13), k = instant ? 1 : 0.06;
+  v.cam.x += ((x1 + x2) / 2 - v.cam.x) * k; v.cam.y += ((y1 + y2) / 2 - v.cam.y) * k; v.cam.half += (half - v.cam.half) * k;
 }
-const S = () => W / 2 / cam.half;                       // pixels per meter
-const sx = x => W / 2 + (x - cam.x) * S(), sy = y => H / 2 - (y - cam.y) * S();
-function drawScene() {
-  g.fillStyle = '#02040b'; g.fillRect(0, 0, W, H);
-  stars.forEach(([x, y, r]) => { g.fillStyle = `rgba(255,255,255,${0.25 + r * 0.4})`; g.fillRect(x * W, y * H, r, r); });
-  const glow = g.createRadialGradient(W / 2, H * 2.3, H * 1.5, W / 2, H * 2.3, H * 1.85);   // Earth, far below
-  glow.addColorStop(0, 'rgba(30,111,168,.55)'); glow.addColorStop(0.8, 'rgba(13,58,102,.25)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = glow; g.fillRect(0, 0, W, H);
-  const k = S();
-  C.panels.forEach(([x1, y1, x2, y2]) => {     // solar panels
-    g.fillStyle = '#16305e'; g.fillRect(sx(x1), sy(y2), (x2 - x1) * k, (y2 - y1) * k);
-    g.strokeStyle = '#2b4d8c'; g.lineWidth = 1;
-    for (let x = x1; x <= x2; x += 2.5) { g.beginPath(); g.moveTo(sx(x), sy(y1)); g.lineTo(sx(x), sy(y2)); g.stroke(); }
-  });
-  C.station.forEach(([x1, y1, x2, y2], i) => { g.fillStyle = i === 0 ? '#cbd5e1' : '#64748b'; g.fillRect(sx(x1), sy(y2), (x2 - x1) * k, (y2 - y1) * k); });
-  g.setLineDash([4, 6]); g.strokeStyle = 'rgba(251,191,36,.35)'; g.lineWidth = 1;   // the approach line
-  g.beginPath(); g.moveTo(sx(0), sy(0)); g.lineTo(sx(0), sy(-400)); g.stroke(); g.setLineDash([]);
-  g.fillStyle = '#fbbf24'; g.fillRect(sx(-0.9), sy(0.25), 1.8 * k, Math.max(3, 0.5 * k));   // the docking port
+const S = () => V.rect[2] / 2 / V.cam.half;     // pixels per meter
+const sx = x => V.rect[0] + V.rect[2] / 2 + (x - V.cam.x) * S() + V.ox;
+const sy = y => V.rect[1] + V.rect[3] / 2 - (y - V.cam.y) * S() + V.oy;
+function useView(v, dt) {
+  V = v;
+  if (v.shake > 0) { v.shake = Math.max(0, v.shake - dt / 1000); const m = 7 * v.shake; v.ox = (Math.random() - 0.5) * m; v.oy = (Math.random() - 0.5) * m; } else { v.ox = v.oy = 0; }
+  g.save(); g.beginPath(); g.rect(...v.rect); g.clip();
 }
-function drawCapsule(s, ghost, f, sd, r) {
-  const k = Math.max(S(), 3.2);              // never smaller than a few pixels
-  g.save(); g.translate(sx(s.x), sy(s.y)); g.rotate(-s.a); g.globalAlpha = ghost ? 0.45 : 1;
-  const flame = (x, y, dx, dy, len) => {     // a thruster firing: a little flame
-    g.fillStyle = '#fb923c'; g.beginPath();
-    g.moveTo((x - dy * 0.35) * k, -(y + dx * 0.35) * k); g.lineTo((x + dy * 0.35) * k, -(y - dx * 0.35) * k);
-    g.lineTo((x + dx * len) * k, -(y + dy * len) * k); g.closePath(); g.fill();
+const doneView = () => g.restore();
+
+// ================================================================ drawing: space, the Sun and Earth
+let rnd = 12345; const rand = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;   // the same "random" stars every time
+const stars = Array.from({length: 260}, () => [rand(), rand(), rand() * 1.4 + 0.3, rand() * 6.28, ['#ffffff', '#cfe0ff', '#fff1d6', '#ffd9c2'][Math.floor(rand() * 4)]]);
+const milky = Array.from({length: 500}, () => { const t = rand(); return [t, 0.15 + t * 0.55 + (rand() - 0.5) * 0.16 * (1 + rand()), rand() * 0.8 + 0.2]; });
+let earthTex = null, nightTex = null;
+function makeEarth() {    // a made-up planet texture: oceans, land, clouds and city lights, drawn once with "noise"
+  const w = 768, h = 192, c = document.createElement('canvas'), n = document.createElement('canvas');
+  c.width = n.width = w; c.height = n.height = h;
+  const grid = (gx, gy) => Array.from({length: gx * gy}, () => rand());
+  const layers = [[6, 3], [12, 6], [24, 12], [48, 24], [96, 48]].map(([gx, gy]) => ({gx, gy, v: grid(gx, gy)}));
+  const smooth = t => t * t * (3 - 2 * t);
+  const noise = (u, v, L) => {           // smooth random values that wrap around left to right
+    const x = u * L.gx, y = v * (L.gy - 1), x0 = Math.floor(x), y0 = Math.min(L.gy - 2, Math.floor(y)), fx = smooth(x - x0), fy = smooth(y - y0);
+    const at = (i, j) => L.v[(j * L.gx) + ((i % L.gx) + L.gx) % L.gx];
+    const a = at(x0, y0) + (at(x0 + 1, y0) - at(x0, y0)) * fx, b = at(x0, y0 + 1) + (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) * fx;
+    return a + (b - a) * fy;
   };
-  const on = 0.05;     // very gentle pushes are too small to see
-  if (f > on) flame(0, -1.6, 0, -1, 0.6 + f * 2.2);
-  if (f < -on) { flame(-0.55, 1.4, 0, 1, 0.3 - f * 0.8); flame(0.55, 1.4, 0, 1, 0.3 - f * 0.8); }
-  if (sd > on) flame(-1.25, 0, -1, 0, 0.3 + sd * 0.9);
-  if (sd < -on) flame(1.25, 0, 1, 0, 0.3 - sd * 0.9);
-  if (r > on) { flame(1.1, 1.0, 1, 0, 0.3 + r * 0.4); flame(-1.1, -1.2, -1, 0, 0.3 + r * 0.4); }
-  if (r < -on) { flame(-1.1, 1.0, -1, 0, 0.3 - r * 0.4); flame(1.1, -1.2, 1, 0, 0.3 - r * 0.4); }
-  g.fillStyle = ghost ? '#67e8f9' : '#f1f5f9';
-  g.beginPath(); g.moveTo(-1.25 * k, 1.6 * k); g.lineTo(1.25 * k, 1.6 * k); g.lineTo(0.6 * k, -2 * k); g.lineTo(-0.6 * k, -2 * k); g.closePath(); g.fill();
-  g.fillStyle = ghost ? '#0e7490' : '#0f172a'; g.fillRect(-0.35 * k, -1.4 * k, 0.7 * k, 0.5 * k);   // window
-  g.fillStyle = '#22d3ee'; g.fillRect(-1.1 * k, 1.0 * k, 2.2 * k, 0.3 * k);                       // stripe
+  const fbm = (u, v, off) => { let s = 0, amp = 0.5; for (let i = 0; i < 5; i++) { s += amp * noise(u + off * 0.37, v, layers[i]); amp *= 0.5; } return s / 0.97; };
+  const img = g.createImageData(w, h), lights = g.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const u = x / w, v = y / h, land = fbm(u, v, 0), cloud = fbm(u, v, 1.7), i = (y * w + x) * 4;
+    let r, gg, b;
+    if (land > 0.53) { const m = fbm(u, v, 3.1); r = 60 + m * 90; gg = 95 + m * 50; b = 45 + m * 20; if (m > 0.6) { r = 165; gg = 140; b = 95; } }
+    else { const d = (0.53 - land) * 2.2; r = 18 - d * 10; gg = 70 + 40 * (1 - d); b = 140 + 60 * (1 - d); }
+    const cl = Math.max(0, Math.min(1, (cloud - 0.5) * 3.2));
+    img.data[i] = r + (245 - r) * cl; img.data[i + 1] = gg + (248 - gg) * cl; img.data[i + 2] = b + (255 - b) * cl; img.data[i + 3] = 255;
+    if (land > 0.55 && cl < 0.4 && rand() < 0.05) { lights.data[i] = 255; lights.data[i + 1] = 214; lights.data[i + 2] = 140; lights.data[i + 3] = 230; }
+  }
+  c.getContext('2d').putImageData(img, 0, 0); n.getContext('2d').putImageData(lights, 0, 0);
+  earthTex = c; nightTex = n;
+}
+function drawSpace(time) {
+  const [rx, ry, rw, rh] = V.rect;
+  g.fillStyle = '#01030a'; g.fillRect(rx, ry, rw, rh);
+  milky.forEach(([u, v, a]) => { g.fillStyle = `rgba(190,200,255,${a * 0.18})`; g.fillRect(rx + u * rw, ry + v * rh, 1.3, 1.3); });
+  stars.forEach(([u, v, r, ph, col]) => { g.globalAlpha = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(time * 1.7 + ph * 3)) * (r / 1.7); g.fillStyle = col; g.fillRect(rx + u * rw, ry + v * rh, r, r); });
+  g.globalAlpha = 1;
+  const sunX = rx + rw * 0.1, sunY = ry + rh * 0.12, sr = Math.min(rw, rh) * 0.3;    // the Sun, top left
+  let gr = g.createRadialGradient(sunX, sunY, 0, sunX, sunY, sr);
+  gr.addColorStop(0, 'rgba(255,255,245,1)'); gr.addColorStop(0.06, 'rgba(255,245,210,.95)'); gr.addColorStop(0.2, 'rgba(255,220,150,.25)'); gr.addColorStop(1, 'rgba(255,200,120,0)');
+  g.fillStyle = gr; g.fillRect(rx, ry, rw, rh);
+  if (!earthTex) return;
+  const R = rw * 1.45, cx = rx + rw / 2, cy = ry + rh + R - rh * 0.3 + Math.max(-20, Math.min(20, V.cam.y * 0.05));
+  g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip();
+  const tw = R * 2.6, th = tw / earthTex.width * earthTex.height, off = (time * 9) % tw;    // Earth slides by below (the station is orbiting!)
+  for (let k = -1; k <= 1; k++) g.drawImage(earthTex, cx - tw / 2 - off + k * tw, cy - R, tw, th);
+  const term = cx + Math.sin(time * 0.02) * rw * 0.6;          // the line between day and night slowly moves
+  let ng = g.createLinearGradient(term - rw * 0.25, 0, term + rw * 0.25, 0);
+  ng.addColorStop(0, 'rgba(0,3,15,.86)'); ng.addColorStop(1, 'rgba(0,3,15,0)');
+  g.fillStyle = ng; g.fillRect(rx, ry, term + rw * 0.25 - rx, rh);
+  g.save(); g.beginPath(); g.rect(rx, ry, Math.max(0, term - rx), rh); g.clip(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8;
+  for (let k = -1; k <= 1; k++) g.drawImage(nightTex, cx - tw / 2 - off + k * tw, cy - R, tw, th);
+  g.restore();
+  gr = g.createRadialGradient(cx, cy, R * 0.86, cx, cy, R);      // darker toward the edge, like a ball
+  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,8,30,.7)');
+  g.fillStyle = gr; g.fillRect(rx, ry, rw, rh);
+  g.restore();
+  gr = g.createRadialGradient(cx, cy, R * 0.985, cx, cy, R * 1.05);   // the thin blue line of the atmosphere
+  gr.addColorStop(0, 'rgba(120,190,255,.75)'); gr.addColorStop(0.3, 'rgba(70,140,255,.35)'); gr.addColorStop(1, 'rgba(40,90,255,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R * 1.05, 0, 7); g.arc(cx, cy, R * 0.985, 0, 7, true); g.fill();
+}
+
+// ================================================================ drawing: the space station
+const px = m => Math.max(1, m * S());
+function cylinder(x1, y1, x2, y2, light, dark) {   // a rounded module, lit from the left (where the Sun is)
+  const gr = g.createLinearGradient(sx(x1), 0, sx(x2), 0);
+  gr.addColorStop(0, light); gr.addColorStop(0.35, light); gr.addColorStop(0.8, dark); gr.addColorStop(1, '#2b3442');
+  g.fillStyle = gr; g.fillRect(sx(x1), sy(y2), (x2 - x1) * S(), (y2 - y1) * S());
+}
+function drawStationBack(time) {   // the solar arrays and radiators are farther away than the docking port (no crashing into them)
+  C.panels.forEach(([x1, y1, x2, y2]) => {
+    const mid = (x1 + x2) / 2;
+    [[x1, mid - 0.6], [mid + 0.6, x2]].forEach(([a, b]) => {
+      const gr = g.createLinearGradient(sx(a), sy(y2), sx(b), sy(y1));
+      gr.addColorStop(0, '#8a5a1c'); gr.addColorStop(0.5, '#c08a2e'); gr.addColorStop(1, '#6b4216');
+      g.fillStyle = gr; g.fillRect(sx(a), sy(y2), (b - a) * S(), (y2 - y1) * S());
+      g.strokeStyle = 'rgba(40,22,5,.55)'; g.lineWidth = 1;
+      for (let x = a; x <= b + 0.01; x += (b - a) / 6) { g.beginPath(); g.moveTo(sx(x), sy(y1)); g.lineTo(sx(x), sy(y2)); g.stroke(); }
+      for (let y = y1; y <= y2 + 0.01; y += 1.1) { g.beginPath(); g.moveTo(sx(a), sy(y)); g.lineTo(sx(b), sy(y)); g.stroke(); }
+    });
+    g.fillStyle = '#9ca3af'; g.fillRect(sx(mid - 0.25), sy(y2 + 0.5), px(0.5), (y2 - y1 + 1) * S());   // the mast
+  });
+  [[-20, -12], [12, 20]].forEach(([a, b]) => {        // white radiators
+    g.fillStyle = '#e8edf3'; g.fillRect(sx(a), sy(19), (b - a) * S(), 6.5 * S());
+    g.strokeStyle = 'rgba(100,116,139,.6)'; g.lineWidth = 1;
+    for (let y = 12.5; y <= 19; y += 1.3) { g.beginPath(); g.moveTo(sx(a), sy(y)); g.lineTo(sx(b), sy(y)); g.stroke(); }
+  });
+}
+function drawStation(time, docked) {
+  const [tx1, ty1, tx2, ty2] = C.station[1];          // the truss: a long metal frame
+  let gr = g.createLinearGradient(0, sy(ty2), 0, sy(ty1));
+  gr.addColorStop(0, '#a3acb9'); gr.addColorStop(1, '#4b5563');
+  g.fillStyle = gr; g.fillRect(sx(tx1), sy(ty2), (tx2 - tx1) * S(), (ty2 - ty1) * S());
+  g.strokeStyle = 'rgba(30,41,59,.8)'; g.lineWidth = Math.max(1, 0.12 * S());
+  for (let x = tx1; x < tx2 - 0.01; x += 3) {
+    g.beginPath(); g.moveTo(sx(x), sy(ty1)); g.lineTo(sx(x + 3), sy(ty2)); g.moveTo(sx(x), sy(ty2)); g.lineTo(sx(x + 3), sy(ty1));
+    g.moveTo(sx(x), sy(ty1)); g.lineTo(sx(x), sy(ty2)); g.stroke();
+  }
+  [-36, -27, 24, 33].forEach(x => { g.fillStyle = '#d1d5db'; g.fillRect(sx(x), sy(ty2 + 1.4), px(2.4), px(1.4)); });    // equipment boxes
+  const blink = Math.sin(time * 3) > 0.6;
+  if (blink) {     // navigation lights at the ends
+    [[tx1 + 0.5, '#ef4444'], [tx2 - 0.5, '#22c55e']].forEach(([x, col]) => { g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 12; g.beginPath(); g.arc(sx(x), sy(ty2 + 0.3), Math.max(2, 0.35 * S()), 0, 7); g.fill(); });
+    g.shadowBlur = 0;
+  }
+  const [mx1, my1, mx2, my2] = C.station[0];          // the docking module
+  cylinder(mx1, my1 + 0.9, mx2, my2, '#f1f5f9', '#94a3b8');
+  g.strokeStyle = 'rgba(71,85,105,.7)'; g.lineWidth = Math.max(1, 0.1 * S());
+  [3.2, 6.2, 9].forEach(y => { g.beginPath(); g.moveTo(sx(mx1), sy(y)); g.lineTo(sx(mx2), sy(y)); g.stroke(); });
+  g.strokeStyle = 'rgba(100,116,139,.25)'; g.lineWidth = 1;
+  for (let x = mx1 + 0.75; x < mx2; x += 0.75) { g.beginPath(); g.moveTo(sx(x), sy(my1 + 0.9)); g.lineTo(sx(x), sy(my2)); g.stroke(); }   // the quilted blanket
+  g.strokeStyle = '#e0a23a'; g.lineWidth = Math.max(1, 0.12 * S());   // handrails
+  [-2.4, 2.4].forEach(x => { g.beginPath(); g.moveTo(sx(x), sy(1.6)); g.lineTo(sx(x), sy(8.3)); g.stroke(); });
+  [-1.1, 1.1].forEach(x => { g.fillStyle = '#0b1530'; g.beginPath(); g.arc(sx(x), sy(5), Math.max(1.5, 0.45 * S()), 0, 7); g.fill();
+    g.fillStyle = 'rgba(150,200,255,.5)'; g.beginPath(); g.arc(sx(x - 0.12), sy(5.12), Math.max(0.8, 0.15 * S()), 0, 7); g.fill(); });
+  gr = g.createLinearGradient(sx(-2.3), 0, sx(2.3), 0);  // the docking adapter ring
+  gr.addColorStop(0, '#cbd5e1'); gr.addColorStop(0.5, '#94a3b8'); gr.addColorStop(1, '#475569');
+  g.fillStyle = gr; g.fillRect(sx(-2.3), sy(0.9), 4.6 * S(), 0.9 * S());
+  g.fillStyle = '#334155';
+  [-1.7, -0.6, 0.6, 1.7].forEach(x => { g.beginPath(); g.moveTo(sx(x - 0.3), sy(0)); g.lineTo(sx(x + 0.3), sy(0)); g.lineTo(sx(x + 0.15), sy(-0.45)); g.lineTo(sx(x - 0.15), sy(-0.45)); g.fill(); });   // guide petals
+  g.fillStyle = docked ? '#4ade80' : '#fbbf24'; g.fillRect(sx(-0.9), sy(0.15), 1.8 * S(), Math.max(2, 0.2 * S()));
+  const strobe = (time % 1.6) < 0.08;
+  [[-2.6, 0.5], [2.6, 0.5]].forEach(([x, y]) => { if (strobe || docked) { const col = docked ? '#4ade80' : '#ffffff'; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 14; g.beginPath(); g.arc(sx(x), sy(y), Math.max(1.6, 0.25 * S()), 0, 7); g.fill(); g.shadowBlur = 0; } });
+}
+function drawCorridor(ok) {      // the approach corridor: stay inside the cone when coming in
+  g.save(); g.setLineDash([5, 7]); g.lineWidth = 1;
+  const col = ok ? 'rgba(74,222,128,.35)' : 'rgba(251,191,36,.25)';
+  g.strokeStyle = col;
+  [-1, 1].forEach(s => { g.beginPath(); g.moveTo(sx(s * 0.5), sy(0)); g.lineTo(sx(s * (0.5 + 30 * Math.tan(0.14))), sy(-30)); g.stroke(); });
+  g.restore();
+}
+
+// ================================================================ drawing: the capsule, flames and sparks
+function capsulePath(k) {
+  g.beginPath(); g.moveTo(-1.3 * k, 1.35 * k); g.lineTo(1.3 * k, 1.35 * k); g.lineTo(0.75 * k, -1.45 * k);
+  g.quadraticCurveTo(0, -2.15 * k, -0.75 * k, -1.45 * k); g.closePath();
+}
+function drawCapsule(s, opt) {
+  opt = opt || {};
+  const k = Math.max(S(), opt.min || 3.4);
+  g.save(); g.translate(sx(s.x), sy(s.y)); g.rotate(-s.a); g.globalAlpha = opt.alpha || 1;
+  if (opt.simple) { capsulePath(k); g.fillStyle = opt.color; g.fill(); g.restore(); return; }
+  g.fillStyle = opt.ghost ? '#155e75' : '#3b2a1c'; g.beginPath(); g.ellipse(0, 1.48 * k, 1.35 * k, 0.24 * k, 0, 0, 7); g.fill();   // heat shield
+  capsulePath(k);
+  const gr = g.createLinearGradient(-1.3 * k, 0, 1.3 * k, 0);
+  if (opt.ghost) { gr.addColorStop(0, '#a5f3fc'); gr.addColorStop(1, '#0e7490'); }
+  else { gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#e2e8f0'); gr.addColorStop(1, '#64748b'); }
+  g.fillStyle = gr; g.fill();
+  g.fillStyle = opt.ghost ? 'rgba(8,51,68,.6)' : '#111827'; g.fillRect(-1.18 * k, 0.75 * k, 2.36 * k, 0.32 * k);   // dark tile band
+  g.fillStyle = opt.ghost ? '#0e7490' : '#0b1530';                                                                    // windows
+  [[-0.62, -0.25], [0.25, 0.62]].forEach(([a, b]) => { g.beginPath(); g.moveTo(a * k, -0.55 * k); g.lineTo(b * k, -0.55 * k); g.lineTo(b * 0.9 * k, -0.95 * k); g.lineTo(a * 0.9 * k, -0.95 * k); g.fill(); });
+  g.fillStyle = 'rgba(147,197,253,.55)'; g.fillRect(-0.55 * k, -0.9 * k, 0.12 * k, 0.25 * k);
+  g.fillStyle = opt.ghost ? '#164e63' : '#334155'; g.fillRect(-0.98 * k, -0.95 * k, 0.24 * k, 0.4 * k); g.fillRect(0.74 * k, -0.95 * k, 0.24 * k, 0.4 * k);   // thruster pods
+  g.fillStyle = '#94a3b8'; g.fillRect(-0.32 * k, -2.08 * k, 0.64 * k, 0.16 * k);       // docking hatch
+  if (k > 7) { g.fillStyle = opt.ghost ? '#cffafe' : '#0891b2'; g.font = `900 ${0.85 * k}px system-ui`; g.textAlign = 'center'; g.fillText('π', 0, 0.45 * k); g.textAlign = 'left'; }
+  g.restore();
+}
+const clearParts = () => Object.values(views).forEach(v => { v.parts = []; });
+const local = (s, lx, ly) => { const ca = Math.cos(s.a), sa = Math.sin(s.a); return [s.x + lx * ca - ly * sa, s.y + lx * sa + ly * ca]; };
+const dirw = (s, dx, dy) => { const ca = Math.cos(s.a), sa = Math.sin(s.a); return [dx * ca - dy * sa, dx * sa + dy * ca]; };
+function puff(s, lx, ly, dx, dy, power, kind, dtSim) {   // gas shooting out of a thruster
+  const n = Math.min(6, power * dtSim * (kind === 'main' ? 40 : 22));
+  for (let i = 0; i < n || (i === 0 && Math.random() < n); i++) {
+    const [x, y] = local(s, lx + (Math.random() - 0.5) * 0.3, ly), [ex, ey] = dirw(s, dx + (Math.random() - 0.5) * 0.5, dy + (Math.random() - 0.5) * 0.5);
+    const sp = kind === 'main' ? 7 + Math.random() * 4 : 3 + Math.random() * 2;
+    V.parts.push({x, y, vx: s.vx + ex * sp, vy: s.vy + ey * sp, life: 0, max: kind === 'main' ? 0.45 + Math.random() * 0.3 : 0.35 + Math.random() * 0.2, kind});
+  }
+}
+function exhaust(s, f, sd, r, dtSim) {
+  const on = 0.05;
+  if (f > on) { puff(s, -0.55, -1.55, 0, -1, f, 'main', dtSim); puff(s, 0.55, -1.55, 0, -1, f, 'main', dtSim); }
+  if (f < -on) { puff(s, -0.86, -0.95, -0.4, 1, -f, 'rcs', dtSim); puff(s, 0.86, -0.95, 0.4, 1, -f, 'rcs', dtSim); }
+  if (sd > on) puff(s, -1.0, -0.75, -1, 0, sd, 'rcs', dtSim);
+  if (sd < -on) puff(s, 1.0, -0.75, 1, 0, -sd, 'rcs', dtSim);
+  if (r > on) { puff(s, 0.98, -0.75, 1, 0, r, 'rcs', dtSim); puff(s, -1.2, 1.1, -1, 0, r, 'rcs', dtSim); }
+  if (r < -on) { puff(s, -0.98, -0.75, -1, 0, -r, 'rcs', dtSim); puff(s, 1.2, 1.1, 1, 0, -r, 'rcs', dtSim); }
+}
+function sparks(x, y, n) {
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, sp = 1 + Math.random() * 6; V.parts.push({x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0, max: 0.5 + Math.random() * 0.8, kind: 'spark'}); }
+}
+function drawParts(dtSim) {
+  g.save(); g.globalCompositeOperation = 'lighter';
+  V.parts = V.parts.filter(p => (p.life += dtSim) < p.max);
+  if (V.parts.length > 900) V.parts = V.parts.slice(-900);
+  V.parts.forEach(p => {
+    p.x += p.vx * dtSim; p.y += p.vy * dtSim;
+    const t = p.life / p.max, k = S();
+    if (p.kind === 'main') { g.fillStyle = t < 0.25 ? `rgba(255,245,210,${0.9 - t})` : `rgba(255,${Math.round(170 - t * 120)},60,${0.75 * (1 - t)})`; }
+    else if (p.kind === 'spark') { g.fillStyle = `rgba(255,${Math.round(200 - t * 150)},80,${1 - t})`; }
+    else { g.fillStyle = `rgba(210,230,255,${0.55 * (1 - t)})`; }
+    const r = Math.max(1, (p.kind === 'main' ? 0.25 + t * 0.6 : p.kind === 'spark' ? 0.08 : 0.15 + t * 0.5) * k);
+    g.beginPath(); g.arc(sx(p.x), sy(p.y), r, 0, 7); g.fill();
+  });
   g.restore();
 }
 function drawTrail(pts, color) {
@@ -282,70 +541,125 @@ function drawTrail(pts, color) {
   g.strokeStyle = color; g.lineWidth = 1.5; g.beginPath();
   pts.forEach((p, i) => i ? g.lineTo(sx(p[0]), sy(p[1])) : g.moveTo(sx(p[0]), sy(p[1]))); g.stroke();
 }
+
+// ================================================================ drawing: readouts and the docking camera
+const mono = (px, w) => `${w || 600} ${px}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
 function hud(lines, s, banner) {
-  const [nx, ny] = nose(s), dist = Math.hypot(nx, ny);
-  const L = lim(s), closing = s.vy, deg = Math.abs(tilt(s)) * 180 / Math.PI;
+  const [nx, ny] = nose(s), dist = Math.hypot(nx, ny), L = lim(s), closing = s.vy, deg = Math.abs(tilt(s)) * 180 / Math.PI;
   const ok = (v, l) => v <= l ? '#4ade80' : '#e2e8f0';
-  const small = W < 520, fs = small ? 10 : 13, lh = fs + 4, bw = small ? 190 : 290;   // smaller on phones
-  g.font = `600 ${fs}px system-ui, sans-serif`; g.textBaseline = 'top';
+  const [rx, ry, rw] = V.rect, small = rw < 520, fs = small ? 10 : 12, lh = fs + 5, bw = small ? 200 : 300;
+  g.font = mono(fs); g.textBaseline = 'top';
   const rows = small
-    ? [[lines[0], '#94a3b8'], [`Distance ${dist.toFixed(1)} m · time ${s.t.toFixed(0)} s`, '#e2e8f0'],
-       [`In ${closing.toFixed(2)} m/s (max ${L.speed})`, ok(Math.max(0, closing), L.speed)],
-       [`Sideways ${Math.abs(s.vx).toFixed(2)} m/s · tilt ${deg.toFixed(0)}°`, ok(Math.abs(s.vx), L.side_speed) === '#4ade80' && deg <= L.angle ? '#4ade80' : '#e2e8f0']]
-    : [...lines.map(t => [t, '#94a3b8']), [`Distance to port: ${dist.toFixed(1)} m`, '#e2e8f0'],
-       [`Coming in at: ${closing.toFixed(2)} m/s (limit ${L.speed})`, ok(Math.max(0, closing), L.speed)],
-       [`Sliding sideways: ${Math.abs(s.vx).toFixed(2)} m/s (limit ${L.side_speed})`, ok(Math.abs(s.vx), L.side_speed)],
-       [`Tilt: ${deg.toFixed(1)}° (limit ${L.angle}°)`, ok(deg, L.angle)], [`Time: ${s.t.toFixed(1)} s`, '#e2e8f0']];
-  g.fillStyle = 'rgba(2,4,11,.6)'; g.fillRect(6, 6, bw, rows.length * lh + lh + 12);
-  rows.forEach(([t, c], i) => { g.fillStyle = c; g.fillText(t, 12, 12 + i * lh); });
-  const y = 14 + rows.length * lh, gw = bw - 60;     // fuel gauge
-  g.fillStyle = '#94a3b8'; g.fillText('Fuel', 12, y);
-  g.fillStyle = '#1e293b'; g.fillRect(48, y + 2, gw, fs - 3);
-  g.fillStyle = s.fuel > 25 ? '#22d3ee' : '#f87171'; g.fillRect(48, y + 2, gw * s.fuel / 100, fs - 3);
+    ? [[lines[0], '#94a3b8'], [`RANGE ${dist.toFixed(1)} m  T+${s.t.toFixed(0)} s`, '#e2e8f0'],
+       [`RATE  ${closing.toFixed(2)} m/s (max ${L.speed})`, ok(Math.max(0, closing), L.speed)],
+       [`SIDE ${Math.abs(s.vx).toFixed(2)}  TILT ${deg.toFixed(0)}°`, ok(Math.abs(s.vx), L.side_speed) === '#4ade80' && deg <= L.angle ? '#4ade80' : '#e2e8f0']]
+    : [...lines.map(t => [t, '#94a3b8']), [`RANGE     ${dist.toFixed(1).padStart(6)} m`, '#e2e8f0'],
+       [`RATE      ${closing.toFixed(2).padStart(6)} m/s   limit ${L.speed}`, ok(Math.max(0, closing), L.speed)],
+       [`SIDEWAYS  ${Math.abs(s.vx).toFixed(2).padStart(6)} m/s   limit ${L.side_speed}`, ok(Math.abs(s.vx), L.side_speed)],
+       [`TILT      ${deg.toFixed(1).padStart(6)}°     limit ${L.angle}°`, ok(deg, L.angle)], [`TIME      ${s.t.toFixed(1).padStart(6)} s`, '#e2e8f0']];
+  g.fillStyle = 'rgba(2,6,16,.62)'; g.fillRect(rx + 6, ry + 6, bw, rows.length * lh + lh + 12);
+  g.strokeStyle = 'rgba(34,211,238,.35)'; g.strokeRect(rx + 6.5, ry + 6.5, bw - 1, rows.length * lh + lh + 11);
+  rows.forEach(([t, c], i) => { g.fillStyle = c; g.fillText(t, rx + 12, ry + 12 + i * lh); });
+  const y = ry + 14 + rows.length * lh, gw = bw - 62;     // fuel gauge
+  g.fillStyle = '#94a3b8'; g.fillText('FUEL', rx + 12, y);
+  g.fillStyle = '#1e293b'; g.fillRect(rx + 52, y + 2, gw, fs - 3);
+  g.fillStyle = s.fuel > 25 ? '#22d3ee' : '#f87171'; g.fillRect(rx + 52, y + 2, gw * s.fuel / 100, fs - 3);
   if (banner) {
-    g.font = `900 ${W < 520 ? 16 : 24}px system-ui, sans-serif`; g.textAlign = 'center';
-    const w = g.measureText(banner).width + 30;
-    g.fillStyle = 'rgba(2,4,11,.75)'; g.fillRect(W / 2 - w / 2, H - 58, w, 40);
-    g.fillStyle = banner.startsWith('✅') || banner.startsWith('🏆') ? '#4ade80' : '#fbbf24'; g.fillText(banner, W / 2, H - 50); g.textAlign = 'left';
+    g.font = `900 ${small ? 15 : 22}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
+    const w = g.measureText(banner).width + 30, bx = rx + rw / 2, by = small && camOn && V === views.main ? ry + V.rect[3] * 0.42 : ry + V.rect[3] - (small ? 44 : 58);
+    g.fillStyle = 'rgba(2,4,11,.78)'; g.fillRect(bx - w / 2, by, w, small ? 30 : 40);
+    g.fillStyle = banner.startsWith('✅') || banner.startsWith('🏆') ? '#4ade80' : '#fbbf24'; g.fillText(banner, bx, by + (small ? 7 : 9)); g.textAlign = 'left';
   }
 }
+function dockCam(s) {    // what a camera on the capsule's nose would see: the target on the docking port
+  const [rx, ry, rw, rh] = V.rect, w = Math.round(Math.min(230, rw * 0.34)), h = Math.round(w * 0.72), x0 = rx + rw - w - 8, y0 = ry + rh - h - 8, cx = x0 + w / 2, cy = y0 + h / 2;
+  g.save(); g.beginPath(); g.rect(x0, y0, w, h); g.clip();
+  g.fillStyle = '#020a08'; g.fillRect(x0, y0, w, h);
+  const [nx, ny] = nose(s), d = [-Math.sin(s.a), Math.cos(s.a)], r = [Math.cos(s.a), Math.sin(s.a)], f = w * 0.8;
+  const camx = nx - 1.5 * d[0], camy = ny - 1.5 * d[1];        // the camera sits inside the capsule, 1.5 m behind the hatch
+  const proj = (X, Y) => { const rx2 = X - camx, ry2 = Y - camy, fwd = rx2 * d[0] + ry2 * d[1], side = rx2 * r[0] + ry2 * r[1]; return fwd > 0.15 ? {x: cx + side / fwd * f, k: f / fwd} : null; };
+  const plate = proj(0, 0.25), cross = proj(0, -0.35);
+  if (plate && cross && Math.abs(plate.x - cx) < w * 2) {
+    const k = Math.min(plate.k, 400);
+    g.fillStyle = '#2f3b46'; g.fillRect(plate.x - 3 * k, cy - 3 * k, 6 * k, 6 * k);               // the module seen from below
+    g.strokeStyle = '#94a3b8'; g.lineWidth = Math.max(1, 0.3 * k); g.beginPath(); g.arc(plate.x, cy, 2.3 * k, 0, 7); g.stroke();   // adapter ring
+    g.fillStyle = '#0b0f14'; g.beginPath(); g.arc(plate.x, cy, 0.55 * k, 0, 7); g.fill();          // the target plate
+    g.fillStyle = '#e5e7eb'; g.beginPath(); g.arc(plate.x, cy, Math.max(1, 0.08 * k), 0, 7); g.fill();
+    const ck = Math.min(cross.k, 400);
+    g.strokeStyle = '#f8fafc'; g.lineWidth = Math.max(1.5, 0.07 * ck);                              // the cross on its post
+    g.beginPath(); g.moveTo(cross.x - 0.3 * ck, cy); g.lineTo(cross.x + 0.3 * ck, cy); g.moveTo(cross.x, cy - 0.3 * ck); g.lineTo(cross.x, cy + 0.3 * ck); g.stroke();
+  } else { g.fillStyle = '#fbbf24'; g.font = mono(11, 700); g.textAlign = 'center'; g.fillText('PORT NOT IN VIEW', cx, cy - 6); g.textAlign = 'left'; }
+  g.strokeStyle = 'rgba(74,222,128,.9)'; g.lineWidth = 1;                                            // the camera's crosshair
+  g.beginPath(); g.moveTo(cx - w * 0.42, cy); g.lineTo(cx - 8, cy); g.moveTo(cx + 8, cy); g.lineTo(cx + w * 0.42, cy); g.moveTo(cx, cy - h * 0.4); g.lineTo(cx, cy - 8); g.moveTo(cx, cy + 8); g.lineTo(cx, cy + h * 0.4); g.stroke();
+  for (let i = -4; i <= 4; i++) if (i) { g.beginPath(); g.moveTo(cx + i * w * 0.09, cy - 3); g.lineTo(cx + i * w * 0.09, cy + 3); g.stroke(); }
+  const L = lim(s);
+  g.font = mono(10, 700); g.textBaseline = 'top'; g.fillStyle = '#4ade80'; g.fillText('DOCKING CAMERA', x0 + 6, y0 + 5);
+  g.fillStyle = Math.max(0, s.vy) <= L.speed ? '#4ade80' : '#fbbf24';
+  g.fillText(`R ${Math.hypot(nx, ny).toFixed(1)}m  V ${s.vy.toFixed(2)}`, x0 + 6, y0 + h - 15);
+  g.restore();
+  g.strokeStyle = 'rgba(74,222,128,.6)'; g.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1);
+}
+function captureFx(time0) {     // the moment of docking: a green ring around the port
+  const t = (performance.now() - time0) / 1000;
+  if (t > 2.5) return;
+  g.strokeStyle = `rgba(74,222,128,${1 - t / 2.5})`; g.lineWidth = 3;
+  g.beginPath(); g.arc(sx(0), sy(0), (0.8 + t * 3) * S(), 0, 7); g.stroke();
+  g.font = '900 13px system-ui'; g.fillStyle = `rgba(74,222,128,${1 - t / 2.5})`; g.textAlign = 'center';
+  g.fillText(t < 0.8 ? 'SOFT CAPTURE' : 'HARD CAPTURE ✓', sx(0), sy(0) + 16 + t * 6); g.textAlign = 'left';
+}
+function scene(time, dtSim, docked, corridorOk) {
+  drawSpace(time); drawStationBack(time); drawCorridor(corridorOk); drawStation(time, docked);
+}
+const inCorridor = s => { const [nx, ny] = nose(s); return ny < 0 && ny > -30 && Math.abs(nx) <= 0.5 + Math.abs(ny) * Math.tan(0.14) && Math.abs(tilt(s)) < 0.3; };
+let camOn = store.get('cam') !== '0';
+function showCam() { $('cam').textContent = camOn ? '🎥 Docking camera: on' : '🎥 Docking camera: off'; }
+$('cam').onclick = () => { camOn = !camOn; store.set('cam', camOn ? '1' : '0'); showCam(); };
 
-// ---------------------------------------------------------------- watching replays
-let mode = 'watch', replay = null, frame = 0, playing = true, lastT = 0, follow = true, pendingLatest = false, brainKey = null;
+// ================================================================ 👀 watching replays
+let mode = 'watch', replay = null, frame = 0, playing = true, lastT = 0, follow = true, pendingLatest = false, brainKey = null, endedAt = 0, endFx = false;
 async function loadReplay(id) {
   try {
     replay = await api('/api/replay?id=' + encodeURIComponent(id));
-    frame = 0; playing = true; $('play').textContent = '⏸️';
-    const pts = replay.path.map(p => [p[0], p[1]]); aimCamera(pts.slice(0, 1), true);
+    frame = 0; playing = true; endFx = false; clearParts(); $('play').textContent = '⏸️';
+    aim(views.main, [[replay.path[0][0], replay.path[0][1]]], true);
     drawBrain(replay);
   } catch (e) { replay = null; }
 }
-$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? '⏸️' : '▶️'; };
-$('again').onclick = () => { frame = 0; playing = true; $('play').textContent = '⏸️'; };
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? '⏸️' : '▶️'; if (!playing) Sound.quiet(); };
+$('again').onclick = () => { frame = 0; playing = true; endFx = false; clearParts(); $('play').textContent = '⏸️'; };
 $('which').onchange = () => { follow = $('which').value === 'latest'; loadReplay($('which').value); };
-function watchFrame(dt) {
-  if (!replay) { drawScene(); g.fillStyle = '#94a3b8'; g.font = '600 15px system-ui'; g.fillText('Waiting for the first generation…', 20, 30); return; }
-  const n = replay.path.length;
-  if (playing) frame = Math.min(n - 1, frame + dt / (C.dt * 1000) * +$('speed').value);
-  const i = Math.floor(frame), p = replay.path[i];
-  const s = fromPath(p, replay.level, (i + 1) * C.dt);
-  aimCamera([[s.x, s.y]]);
-  drawScene();
-  drawTrail(replay.path.slice(0, i + 1), 'rgba(34,211,238,.35)');
-  drawCapsule(s, false, s.f, s.sd, s.r);
-  const done = i >= n - 1;
-  hud([`Generation ${replay.gen} · Level ${replay.level + 1}: ${C.levels[replay.level].name}`], s, done ? RESULT[replay.result] : '');
+function watchFrame(dt, time) {
+  useView(views.main, dt);
+  if (!replay) { drawSpace(time); drawStationBack(time); drawStation(time, false); g.fillStyle = '#94a3b8'; g.font = '600 15px system-ui'; g.fillText('Waiting for the first generation…', 20, 30); doneView(); return; }
+  const n = replay.path.length, spd = +$('speed').value, dtSim = playing ? dt / 1000 * spd : 0;
+  if (playing) frame = Math.min(n - 1, frame + dt / (C.dt * 1000) * spd);
+  const i = Math.floor(frame), s = fromPath(replay.path[i], replay.level, (i + 1) * C.dt), done = i >= n - 1;
+  aim(views.main, [[s.x, s.y]]);
+  scene(time, dtSim, done && replay.result === 'docked', inCorridor(s));
+  drawTrail(replay.path.slice(0, i + 1), 'rgba(34,211,238,.3)');
+  if (playing && !done) exhaust(s, s.f, s.sd, s.r, dtSim);
+  drawParts(Math.max(dtSim, done ? dt / 1000 : 0));
+  drawCapsule(s);
+  if (done && replay.result === 'docked') captureFx(endedAt);
+  hud([`GEN ${replay.gen}  LEVEL ${replay.level + 1}: ${C.levels[replay.level].name}`], s, done ? RESULT[replay.result] : '');
+  if (camOn) dockCam(s);
+  doneView();
   updateBrain(s);
-  if (done && playing) {                       // at the end: wait 2.5 s, then the next champion (or play again)
+  if (playing && !done && spd <= 8) Sound.thrust(Math.max(0, s.f), Math.abs(s.sd) + Math.abs(s.r) + Math.max(0, -s.f)); else if (!done) Sound.quiet();
+  if (done && !endFx) {      // the end: sound, sparks, then the next champion (or play again) after a pause
+    endFx = true; endedAt = performance.now(); Sound.ending(replay.result);
+    if (replay.result === 'crashed' || replay.result === 'bumped') { const [nx, ny] = nose(s); V = views.main; sparks(nx, ny, replay.result === 'crashed' ? 60 : 25); views.main.shake = replay.result === 'crashed' ? 0.6 : 0.3; }
+  }
+  if (done && playing) {
     playing = false;
     setTimeout(() => {
       if (mode !== 'watch' || replay === null || frame < n - 1) return;
-      if (follow && pendingLatest) { pendingLatest = false; loadReplay('latest'); } else { frame = 0; playing = true; }
-    }, 2500);
+      if (follow && pendingLatest) { pendingLatest = false; loadReplay('latest'); } else { frame = 0; playing = true; endFx = false; clearParts(); }
+    }, 3000);
   }
 }
 
-// ---------------------------------------------------------------- the brain viewer
+// ================================================================ 🧠 the brain viewer
 let brainEls = null;
 function drawBrain(r) {
   const key = r.id + r.gen;
@@ -361,7 +675,7 @@ function drawBrain(r) {
   for (let o = 0; o < C.outputs; o++) { for (let j = 0; j < Hn; j++) s += line(xh, yh(j), xo, yo(o), w[k + j], `l2_${o}_${j}`); k += Hn + 1; }
   for (let i = 0; i < C.inputs; i++) s += `<text x="${xi - 12}" y="${yi(i) + 4}" text-anchor="end">${C.senses[i]}</text><circle id="ni${i}" cx="${xi}" cy="${yi(i)}" r="7" fill="#1e293b" stroke="#334155"/>`;
   for (let j = 0; j < Hn; j++) s += `<circle id="nh${j}" cx="${xh}" cy="${yh(j)}" r="7" fill="#1e293b" stroke="#334155"/>`;
-  for (let o = 0; o < C.outputs; o++) s += `<circle id="no${o}" cx="${xo}" cy="${yo(o)}" r="9" fill="#1e293b" stroke="#334155"/><text x="${xo + 16}" y="${yo(o) - 2}">${C.controls[o]}</text><text id="nv${o}" x="${xo + 16}" y="${yo(o) + 13}" style="fill:var(--text);font-weight:700">0</text>`;
+  for (let o = 0; o < C.outputs; o++) s += `<circle id="no${o}" cx="${xo}" cy="${yo(o)}" r="9" fill="#1e293b" stroke="#334155"/><text x="${xo + 16}" y="${yo(o) - 2}">${C.controls[o]}</text><text id="nv${o}" x="${xo + 16}" y="${yo(o) + 15}" style="fill:var(--text);font-weight:700">0</text>`;
   $('brain').innerHTML = s + '</svg>';
   brainEls = {w, Hn};
 }
@@ -377,33 +691,103 @@ function updateBrain(s) {
   for (let o = 0; o < C.outputs; o++) { for (let j = 0; j < brainEls.Hn; j++) { const e = $(`l2_${o}_${j}`); if (e) e.setAttribute('stroke-opacity', Math.min(0.9, 0.08 + Math.abs(brainEls.w[k + j] * hid[j]) * 0.4).toFixed(2)); } k += brainEls.Hn + 1; }
 }
 
-// ---------------------------------------------------------------- racing the AI
-let race = null;
+// ================================================================ 🐝 the swarm: a whole generation at once
+let swarm = null, swarmT = 0;
+const OUTCOME = {docked: '#4ade80', bumped: '#fbbf24', crashed: '#f87171', lost: '#64748b', timeout: '#64748b'};
+$('swarmgo').onclick = async () => {
+  $('swarmnote').textContent = 'Flying every pilot on the Pi… (a few seconds)';
+  try {
+    swarm = await api('/api/swarm?which=' + $('swarmwhich').value); swarmT = 0;
+    const pts = [[swarm.start.x, swarm.start.y]]; aim(views.main, pts, true);
+    const c = {}; swarm.pilots.forEach(p => c[p.result] = (c[p.result] || 0) + 1);
+    $('swarmnote').textContent = `${swarm.which === 'random' ? 'Random brains, like generation 1' : 'Generation ' + swarm.gen.toLocaleString()} · level ${swarm.level + 1}: ` +
+      `${c.docked || 0} of ${swarm.pilots.length} docked, ${(c.bumped || 0)} hit the port too hard, ${c.crashed || 0} crashed, ${(c.lost || 0) + (c.timeout || 0)} missed.`;
+  } catch (e) { $('swarmnote').textContent = '❌ ' + e.message; }
+};
+function swarmFrame(dt, time) {
+  useView(views.main, dt);
+  if (!swarm) { scene(time, 0, false, false); g.fillStyle = '#94a3b8'; g.font = '600 15px system-ui'; g.fillText('Press ▶ Fly the swarm.', 20, 30); doneView(); return; }
+  swarmT += dt / 1000 * +$('swarmspeed').value;
+  const step = swarmT / C.dt, pos = [];
+  let flying = 0, dockedN = 0;
+  swarm.pilots.forEach(p => { const i = Math.min(p.path.length - 1, Math.floor(step / p.every)); p.cur = p.path[i]; p.done = i >= p.path.length - 1; if (!p.done) flying++; if (p.done && p.result === 'docked') dockedN++; if (Math.hypot(p.cur[0], p.cur[1]) < 160) pos.push([p.cur[0], p.cur[1]]); });
+  aim(views.main, pos.concat([[swarm.start.x, swarm.start.y]]));
+  scene(time, 0, dockedN > 0, false);
+  swarm.pilots.forEach(p => { if (!p.done) return; drawCapsule({x: p.cur[0], y: p.cur[1], a: p.cur[2]}, {simple: true, color: OUTCOME[p.result], alpha: 0.55, min: 2.6}); });
+  swarm.pilots.forEach(p => { if (p.done) return; const s = {x: p.cur[0], y: p.cur[1], a: p.cur[2]};
+    if (p.cur[3] > 0.05) { const [ex, ey] = local(s, 0, -1.9); g.fillStyle = 'rgba(255,170,80,.6)'; g.beginPath(); g.arc(sx(ex), sy(ey), Math.max(1.5, 0.5 * S()), 0, 7); g.fill(); }
+    drawCapsule(s, {simple: true, color: '#e2e8f0', alpha: 0.45, min: 2.6}); });
+  const [rx, ry] = V.rect;
+  g.font = mono(12); g.textBaseline = 'top'; g.fillStyle = 'rgba(2,6,16,.62)'; g.fillRect(rx + 6, ry + 6, 250, 44);
+  g.fillStyle = '#e2e8f0'; g.fillText(`PILOTS FLYING   ${String(flying).padStart(3)}`, rx + 12, ry + 12);
+  g.fillStyle = '#4ade80'; g.fillText(`DOCKED          ${String(dockedN).padStart(3)}`, rx + 12, ry + 30);
+  doneView();
+  if (!flying && swarmT > 3) swarmT = swarm.pilots.reduce((m, p) => Math.max(m, p.path.length * p.every), 0) * C.dt;   // stay on the last frame
+}
+
+// ================================================================ 🆚 then vs now
+let tvn = null, tvnT = 0, tvnFx = {};
+$('thengo').onclick = async () => {
+  $('thennote').textContent = 'Flying both pilots…';
+  try {
+    tvn = await api('/api/thenvsnow?level=' + $('thenlevel').value); tvnT = 0; tvnFx = {}; clearParts();
+    [views.left, views.right].forEach(v => aim(v, [[tvn.start.x, tvn.start.y]], true));
+    const t = tvn.then, n = tvn.now;
+    $('thennote').innerHTML = `Left: generation ${t ? t.gen : 1}'s best pilot, <b>${esc(t ? SHORT[t.result] : '-')}</b> (score ${t ? t.score : '-'}). ` +
+      `Right: generation ${n.gen.toLocaleString()}'s champion, <b>${esc(SHORT[n.result])}</b> (score ${n.score}). Same start, level ${tvn.level + 1}.`;
+  } catch (e) { $('thennote').textContent = '❌ ' + e.message; }
+};
+function tvnFrame(dt, time) {
+  if (!tvn) { useView(views.main, dt); scene(time, 0, false, false); g.fillStyle = '#94a3b8'; g.font = '600 15px system-ui'; g.fillText('Press 🎬 New start.', 20, 30); doneView(); return; }
+  const spd = +$('thenspeed').value, dtSim = dt / 1000 * spd;
+  tvnT += dtSim;
+  [['then', views.left, 'GENERATION ' + (tvn.then ? tvn.then.gen : 1)], ['now', views.right, 'GENERATION ' + tvn.now.gen.toLocaleString()]].forEach(([key, v, title]) => {
+    const run = tvn[key];
+    useView(v, dt);
+    if (!run) { drawSpace(time); doneView(); return; }
+    const i = Math.min(run.path.length - 1, Math.floor(tvnT / C.dt)), s = fromPath(run.path[i], tvn.level, (i + 1) * C.dt), done = i >= run.path.length - 1;
+    aim(v, [[s.x, s.y]]);
+    scene(time, dtSim, done && run.result === 'docked', inCorridor(s));
+    drawTrail(run.path.slice(0, i + 1), 'rgba(34,211,238,.3)');
+    if (!done) exhaust(s, s.f, s.sd, s.r, dtSim);
+    drawParts(dtSim || dt / 1000);
+    drawCapsule(s);
+    if (done && !tvnFx[key]) { tvnFx[key] = performance.now(); if (run.result !== 'docked') { const [nx, ny] = nose(s); if (run.result !== 'lost' && run.result !== 'timeout') sparks(nx, ny, 30); } }
+    if (done && run.result === 'docked') captureFx(tvnFx[key]);
+    hud([title], s, done ? SHORT[run.result] : '');
+    g.strokeStyle = '#1e293b'; g.lineWidth = 2; g.strokeRect(v.rect[0] + 1, v.rect[1] + 1, v.rect[2] - 2, v.rect[3] - 2);
+    doneView();
+  });
+}
+
+// ================================================================ 🎮 racing the AI
+let race = null, beepAt = 0;
 const keys = new Set();
 const KEYMAP = {ArrowUp: 'fwd', ArrowDown: 'rev', ArrowLeft: 'turnL', ArrowRight: 'turnR', a: 'side-', A: 'side-', d: 'side+', D: 'side+'};
-window.addEventListener('keydown', e => { if (mode === 'race' && KEYMAP[e.key]) { keys.add(KEYMAP[e.key]); e.preventDefault(); } });
+window.addEventListener('keydown', e => { if (mode === 'race' && KEYMAP[e.key] && !(e.target && e.target.tagName === 'INPUT')) { keys.add(KEYMAP[e.key]); e.preventDefault(); } });
 window.addEventListener('keyup', e => { if (KEYMAP[e.key]) keys.delete(KEYMAP[e.key]); });
 document.querySelectorAll('#pad button').forEach(b => {
   b.addEventListener('pointerdown', e => { keys.add(b.dataset.k); b.classList.add('held'); e.preventDefault(); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => { keys.delete(b.dataset.k); b.classList.remove('held'); }));
 });
 $('racestart').onclick = async () => {
-  $('raceresult').textContent = 'Getting the AI ready…';
+  $('raceresult').textContent = 'Getting the AI ready…'; $('savebox').style.display = 'none';
   try {
     const c = await post('/api/challenge', {level: +$('racelevel').value});
     const me = Object.assign({}, c.start, {fuel: 100, t: 0});
     const [nx, ny] = nose(me);
-    race = {c, me, steps: 0, acc: 0, result: null, trail: [], d0: Math.max(1, Math.hypot(nx, ny)), dmin: Math.hypot(nx, ny), fired: [0, 0, 0]};
-    aimCamera([[me.x, me.y]], true);
+    race = {c, me, steps: 0, acc: 0, result: null, trail: [], d0: Math.max(1, Math.hypot(nx, ny)), dmin: Math.hypot(nx, ny), fired: [0, 0, 0], endAt: 0};
+    clearParts(); aim(views.main, [[me.x, me.y]], true);
     $('raceresult').textContent = 'Go! Dock before the AI does. 🚀';
-    cv.focus && cv.focus();
+    document.activeElement && document.activeElement.blur();
   } catch (e) { $('raceresult').textContent = '❌ ' + e.message; }
 };
-function raceFrame(dt) {
-  if (!race) { drawScene(); g.fillStyle = '#94a3b8'; g.font = '600 15px system-ui'; g.fillText('Pick a level and press Start race.', 20, 30); return; }
-  const r = race, ai = r.c.path;
+function raceFrame(dt, time) {
+  useView(views.main, dt);
+  if (!race) { scene(time, 0, false, false); g.fillStyle = '#94a3b8'; g.font = '600 15px system-ui'; g.fillText('Pick a level and press 🚀 Start race.', 20, 30); doneView(); return; }
+  const r = race, ai = r.c.path, sim = dt / 1000 * +$('racespeed').value;
   if (!r.result) {
-    r.acc += dt / 1000 * +$('racespeed').value;
+    r.acc += sim;
     while (r.acc >= C.dt && !r.result) {
       r.acc -= C.dt;
       const f = (keys.has('fwd') ? 1 : 0) - (keys.has('rev') ? 1 : 0), sd = (keys.has('side+') ? 1 : 0) - (keys.has('side-') ? 1 : 0), tr = (keys.has('turnL') ? 1 : 0) - (keys.has('turnR') ? 1 : 0);
@@ -415,42 +799,74 @@ function raceFrame(dt) {
     if (r.result) finishRace();
   }
   const ai_i = Math.min(ai.length - 1, Math.max(0, r.steps - 1)), aiS = fromPath(ai[ai_i], r.c.level, (ai_i + 1) * C.dt);
-  aimCamera([[r.me.x, r.me.y], [aiS.x, aiS.y]]);
-  drawScene();
-  drawTrail(ai.slice(0, ai_i + 1), 'rgba(103,232,249,.25)'); drawTrail(r.trail, 'rgba(255,255,255,.35)');
-  drawCapsule(aiS, true, aiS.f, aiS.sd, aiS.r);
-  drawCapsule(r.me, false, r.fired[0], r.fired[1], r.fired[2]);
-  const aiDone = ai_i >= ai.length - 1 ? ' (AI: ' + r.c.result + ')' : '';
-  hud([`You vs the AI (generation ${r.c.gen})` + aiDone, `Level ${r.c.level + 1}: ${C.levels[r.c.level].name}`], r.me, r.result ? (r.youWin ? '🏆 You beat the AI!' : RESULT[r.result]) : '');
+  aim(views.main, [[r.me.x, r.me.y], [aiS.x, aiS.y]]);
+  scene(time, sim, r.result === 'docked', inCorridor(r.me));
+  drawTrail(ai.slice(0, ai_i + 1), 'rgba(103,232,249,.22)'); drawTrail(r.trail, 'rgba(255,255,255,.35)');
+  if (!r.result) exhaust(r.me, r.fired[0], r.fired[1], r.fired[2], sim);
+  drawParts(Math.max(sim, dt / 1000));
+  drawCapsule(aiS, {ghost: true, alpha: 0.5});
+  drawCapsule(r.me);
+  if (r.result === 'docked') captureFx(r.endAt);
+  const aiDone = ai_i >= ai.length - 1 ? '  (AI: ' + r.c.result + ')' : '';
+  hud([`YOU vs AI (GEN ${r.c.gen})` + aiDone, `LEVEL ${r.c.level + 1}: ${C.levels[r.c.level].name}`], r.me, r.result ? (r.youWin ? '🏆 You beat the AI!' : RESULT[r.result]) : '');
+  if (camOn) dockCam(r.me);
+  doneView();
+  if (!r.result) {
+    Sound.thrust(Math.max(0, r.fired[0]), Math.abs(r.fired[1]) + Math.abs(r.fired[2]) + Math.max(0, -r.fired[0]));
+    const [nx, ny] = nose(r.me), L = lim(r.me);     // a warning beep: close to the port and coming in too fast
+    if (Math.hypot(nx, ny) < 8 && r.me.vy > L.speed * 1.3 && performance.now() - beepAt > 400) { beepAt = performance.now(); Sound.beep(); }
+  }
 }
 function finishRace() {
   const r = race, you = finalScore(r.me, r.result, r.d0, r.dmin);
-  r.youWin = you > r.c.score;
-  const best = +(store.get('best' + r.c.level) || 0);
-  if (you > best) store.set('best' + r.c.level, you.toFixed(1));
+  r.you = you; r.youWin = you > r.c.score; r.endAt = performance.now();
+  Sound.ending(r.result);
+  if (r.result === 'crashed' || r.result === 'bumped') { const [nx, ny] = nose(r.me); V = views.main; sparks(nx, ny, r.result === 'crashed' ? 60 : 25); views.main.shake = r.result === 'crashed' ? 0.6 : 0.3; }
   $('raceresult').innerHTML = `<b>You:</b> ${esc(RESULT[r.result])} · score <b>${you.toFixed(1)}</b> · ${r.me.t.toFixed(1)} s · ${Math.round(r.me.fuel)}% fuel left<br>` +
     `<b>AI:</b> ${esc(RESULT[r.c.result])} · score <b>${r.c.score}</b> · ${r.c.time} s<br>` +
-    (r.youWin ? '🏆 <b>You win!</b> Can you do it on a harder level?' : you === r.c.score ? 'A tie!' : '🤖 <b>The AI wins.</b> Try again!') +
-    ` <span class="muted">(Your best on this level: ${Math.max(best, you).toFixed(1)})</span>`;
+    (r.youWin ? '🏆 <b>You win!</b> Can you do it on a harder level?' : you === r.c.score ? 'A tie!' : '🤖 <b>The AI wins.</b> Try again!');
+  $('racename').value = store.get('racename') || '';
+  $('savebox').style.display = 'flex';
 }
+$('savescore').onclick = async () => {
+  const r = race; if (!r || r.saved) return;
+  const name = $('racename').value.trim();
+  try {
+    const d = await post('/api/leaderboard', {name, level: r.c.level, score: r.you, result: r.result, time: r.me.t, fuel: r.me.fuel});
+    r.saved = true; store.set('racename', name); $('savebox').style.display = 'none';
+    $('raceresult').insertAdjacentHTML('beforeend', `<br>🏆 Saved! ${d.rank ? `You're <b>#${d.rank}</b> on level ${r.c.level + 1}.` : 'Not in the top 10 this time. Keep practicing!'}`);
+    $('boardlevel').value = r.c.level; board = d.board; renderBoard(name);
+  } catch (e) { $('raceresult').insertAdjacentHTML('beforeend', '<br>❌ ' + esc(e.message)); }
+};
 
-// ---------------------------------------------------------------- tabs and the animation loop
-function setMode(m) {
-  mode = m; keys.clear();
-  $('tabwatch').classList.toggle('on', m === 'watch'); $('tabrace').classList.toggle('on', m === 'race');
-  $('watchbar').style.display = m === 'watch' ? '' : 'none'; $('racebar').style.display = m === 'race' ? '' : 'none';
-  $('pad').style.display = m === 'race' && matchMedia('(pointer: coarse)').matches ? 'grid' : 'none';
+// ================================================================ 🏆 the leaderboard
+let board = {};
+async function loadBoard() { try { board = (await api('/api/leaderboard')).board; renderBoard(); } catch (e) {} }
+function renderBoard(me) {
+  const rows = board[$('boardlevel').value] || [];
+  $('board').innerHTML = rows.length ? '<table><tr><th>#</th><th>Name</th><th>Score</th><th>Result</th></tr>' + rows.map((r, i) =>
+    `<tr class="${me && r.name === me ? 'me' : ''}"><td>${i + 1}</td><td>${esc(r.name)}</td><td><b>${r.score}</b></td><td>${esc(SHORT[r.result] || r.result)} <span class="muted" style="font-size:11px">${r.time} s</span></td></tr>`).join('') + '</table>'
+    : '<p class="muted">No scores on this level yet. Race the AI and save yours!</p>';
 }
-$('tabwatch').onclick = () => setMode('watch');
-$('tabrace').onclick = () => setMode('race');
+$('boardlevel').onchange = () => renderBoard();
+
+// ================================================================ tabs and the animation loop
+function setMode(m) {
+  mode = m; keys.clear(); Sound.quiet(); clearParts();
+  ['watch', 'swarm', 'then', 'race'].forEach(k => { $('tab-' + k).classList.toggle('on', k === m); $('bar-' + k).style.display = k === m ? '' : 'none'; });
+  $('pad').style.display = m === 'race' && matchMedia('(pointer: coarse)').matches ? 'grid' : 'none';
+  if (m === 'swarm' && !swarm) $('swarmgo').click();
+  if (m === 'then' && !tvn) $('thengo').click();
+}
+['watch', 'swarm', 'then', 'race'].forEach(k => $('tab-' + k).onclick = () => setMode(k));
 function loop(t) {
-  const dt = Math.min(100, lastT ? t - lastT : 16); lastT = t;
-  if (C) (mode === 'watch' ? watchFrame : raceFrame)(dt);
+  const dt = Math.min(100, lastT ? t - lastT : 16); lastT = t; clock += dt / 1000;
+  if (C) ({watch: watchFrame, swarm: swarmFrame, then: tvnFrame, race: raceFrame})[mode](dt, clock);
   requestAnimationFrame(loop);
 }
 
-// ---------------------------------------------------------------- training status, charts and milestones
-let tstat = null, hist = [], lastMilestones = '', xdirty = false;
+// ================================================================ training status, charts and milestones
+let tstat = null, hist = [], lastMilestones = '', xdirty = false, alertsDirty = false;
 ['xpop', 'xhid', 'xrate', 'xamt', 'xcores', 'xtemp'].forEach(id => $(id).addEventListener('input', () => { xdirty = true; }));
 async function loadStatus() {
   try { tstat = await api('/api/status'); } catch (e) { $('status').textContent = '⚠️ Can\'t reach the Pi'; $('status').className = 'pill warn'; return; }
@@ -474,8 +890,9 @@ async function loadStatus() {
     $('xpop').value = s.population; $('xhid').value = s.hidden; $('xrate').value = s.mutation_rate; $('xamt').value = s.mutation_amount;
     $('xcores').value = s.workers; $('xtemp').value = s.max_temp;
   }
-  if ($('racelevel').options.length !== s.levels.length)
-    $('racelevel').innerHTML = s.levels.map((n, i) => `<option value="${i}">Level ${i + 1}: ${esc(n)}</option>`).join('');
+  if (!alertsDirty) { $('topic').textContent = s.ntfy_topic; $('alertson').checked = s.alerts_on; }
+  const opts = s.levels.map((n, i) => `<option value="${i}">Level ${i + 1}: ${esc(n)}</option>`).join('');
+  ['racelevel', 'thenlevel', 'boardlevel'].forEach(id => { if ($(id).options.length !== s.levels.length) { $(id).innerHTML = opts; $(id).value = id === 'racelevel' ? 1 : s.level; if (id === 'boardlevel') renderBoard(); } });
   if (follow && replay && s.latest !== replay.id) pendingLatest = true;
   if (!replay && s.latest) loadReplay('latest');
 }
@@ -484,7 +901,6 @@ $('pause').onclick = async () => { await post(tstat && tstat.paused ? '/api/resu
 async function loadHistory() {
   const since = hist.length ? hist[hist.length - 1][0] : 0;
   let d; try { d = await api('/api/history?since=' + since); } catch (e) { return; }
-  if (d.history.length && d.history[0][0] < since) hist = [];
   if (hist.length && tstat && tstat.gen < hist[hist.length - 1][0]) hist = [];   // it started over
   hist = hist.concat(d.history);
   drawCharts();
@@ -540,9 +956,10 @@ async function loadMilestones() {
   let d; try { d = await api('/api/milestones'); } catch (e) { return; }
   const key = JSON.stringify(d.milestones);
   if (key === lastMilestones) return;
+  if (lastMilestones && d.milestones.length) Sound.chime();       // a new milestone while you watch
   lastMilestones = key;
   const ms = d.milestones.slice().reverse();
-  $('milestones').innerHTML = ms.length ? ms.map(m => `<li><span>${esc(m.title)}<span class="sub">Generation ${m.gen.toLocaleString()} · level ${m.level + 1} · ${esc((RESULT[m.result] || m.result).replace('!', ''))}</span></span><button class="ghost small" data-k="${esc(m.key)}">▶ Watch</button></li>`).join('')
+  $('milestones').innerHTML = ms.length ? ms.map(m => `<li><span>${esc(m.title)}<span class="sub">Generation ${m.gen.toLocaleString()} · level ${m.level + 1} · ${esc(SHORT[m.result] || m.result)}</span></span><button class="ghost small" data-k="${esc(m.key)}">▶ Watch</button></li>`).join('')
     : '<li class="muted">Milestones show up here as the AI learns.</li>';
   const sel = $('which'), cur = sel.value;
   sel.innerHTML = '<option value="latest">Latest champion (updates by itself)</option>' + d.milestones.map(m => `<option value="${esc(m.key)}">${esc(m.title)} (gen ${m.gen})</option>`).join('');
@@ -558,7 +975,7 @@ $('reset').onclick = async () => {
   if (!confirm('Start over with a brand-new AI? All the training so far will be erased. This can\'t be undone.')) return;
   try {
     await post('/api/reset', {population: +$('xpop').value, hidden: +$('xhid').value, mutation_rate: +$('xrate').value, mutation_amount: +$('xamt').value});
-    hist = []; replay = null; brainKey = null; lastMilestones = ''; follow = true; $('which').value = 'latest'; xdirty = false;
+    hist = []; replay = null; brainKey = null; lastMilestones = ''; follow = true; $('which').value = 'latest'; xdirty = false; swarm = null; tvn = null;
     $('xmsg').textContent = '✅ Started over. Generation 1 is on its way!';
     loadStatus(); loadHistory(); loadMilestones();
   } catch (e) { $('xmsg').textContent = '❌ ' + e.message; }
@@ -567,12 +984,26 @@ $('savepi').onclick = async () => {
   try { await post('/api/settings', {workers: +$('xcores').value, max_temp: +$('xtemp').value}); xdirty = false; $('xmsg').textContent = '✅ Saved. A change in cores starts after: sudo systemctl restart dockingai'; }
   catch (e) { $('xmsg').textContent = '❌ ' + e.message; }
 };
+$('alertson').onchange = () => { alertsDirty = true; };
+$('newtopic').oninput = () => { alertsDirty = true; };
+$('savealerts').onclick = async () => {
+  try {
+    const d = await post('/api/alerts', {alerts_on: $('alertson').checked, ntfy_topic: $('newtopic').value.trim() || $('topic').textContent});
+    $('topic').textContent = d.ntfy_topic; $('newtopic').value = ''; alertsDirty = false; $('alertmsg').textContent = '✅ Saved.';
+  } catch (e) { $('alertmsg').textContent = '❌ ' + e.message; }
+};
+$('testalert').onclick = async () => {
+  $('alertmsg').textContent = 'Sending…';
+  try { await post('/api/test-alert'); $('alertmsg').textContent = '✅ Sent! Check your phone.'; } catch (e) { $('alertmsg').textContent = '❌ ' + e.message; }
+};
+$('copytopic').onclick = () => { navigator.clipboard && navigator.clipboard.writeText($('topic').textContent); $('copytopic').textContent = 'Copied!'; setTimeout(() => $('copytopic').textContent = 'Copy', 1500); };
 
-// ---------------------------------------------------------------- start
+// ================================================================ start
 (async () => {
-  resize();
+  resize(); showSound(); showCam();
   try { C = await api('/api/config'); } catch (e) { $('status').textContent = '⚠️ Can\'t reach the Pi'; return; }
-  await loadStatus(); loadHistory(); loadMilestones();
+  makeEarth();
+  await loadStatus(); loadHistory(); loadMilestones(); loadBoard();
   requestAnimationFrame(loop);
   setInterval(loadStatus, 2000);
   setInterval(loadHistory, 5000);

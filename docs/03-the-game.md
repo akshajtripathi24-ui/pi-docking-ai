@@ -49,8 +49,10 @@ Press **🎮 Race the AI**, pick a level and press **🚀 Start race**. You and 
 | ← → | Turn |
 | A D | Slide left / right |
 
-On a phone, use the buttons under the game. The highest score wins, using the same scoring as the AI. Your best score on each level is remembered in your browser.
+On a phone, use the buttons under the game. The highest score wins, using the same scoring as the AI. You race the AI pilot that mastered that level (or today's champion, if it hasn't mastered it yet). After the race, save your score to the **🏆 leaderboard**.
+
+Use the **🎥 docking camera** in the corner to line up: put the white cross in the middle of the black target. See [7. More ways to watch](07-more-ways-to-watch.md#-docking-camera).
 
 **Tips:** point the nose straight up first, then line up under the port, then come in slowly. Brake early!
 
-**Next:** [4. Experiments](04-experiments.md)
+**Next:** [4. Experiments](04-experiments.md) · [7. More ways to watch (and play)](07-more-ways-to-watch.md)

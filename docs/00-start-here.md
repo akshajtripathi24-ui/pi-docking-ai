@@ -37,10 +37,13 @@ bash setup-autostart.sh
 **Step 6. Watch it learn.** Leave it running. Come back in 30 minutes, then in a few hours. Check the **📼 Highlight reel** for the first docking.
 ✅ You're done when the **First docking** box shows a generation number.
 
-**Step 7. Race it!** Press **🎮 Race the AI**, pick level 2 and press **Start race**. Use the arrow keys (or the buttons on a phone).
+**Step 7. Race it!** Press **🎮 Race the AI**, pick level 2 and press **Start race**. Use the arrow keys (or the buttons on a phone), and the docking camera in the corner. Then save your score to the leaderboard.
 ✅ You're done when you've docked once. It's harder than it looks!
 
-**Step 8 (optional). Experiment.** Read [4. Experiments](04-experiments.md) and test your own ideas.
+**Step 8 (optional). Phone alerts.** In the **📱 Phone alerts** box, copy the topic into the ntfy app and press **Send a test**. See [7. More ways to watch](07-more-ways-to-watch.md#-phone-alerts).
+✅ You're done when your phone buzzes.
+
+**Step 9 (optional). Experiment.** Read [4. Experiments](04-experiments.md) and test your own ideas.
 
 ---
 

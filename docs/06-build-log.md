@@ -70,4 +70,34 @@ Building something real always means hitting problems. Here's every problem that
 **Lesson:** One lucky test isn't proof. Test with different random seeds!
 
 ## Part 2: Running it on the real Pi
-*Problems from installing and running it on a real Raspberry Pi 4 will be added here.*
+
+### 13. It worked the first time
+**Result:** Installed on a real Raspberry Pi 4 with no errors. In its first session, the AI worked its way up to level 6, real astronaut rules. Sometimes the best build log entry is "no problems"!
+
+## Part 3: Better graphics and 6 new features (version 1.1)
+Version 1.1 added realistic graphics (station, capsule, Earth, exhaust, docking animation), plus the swarm view, then vs now, the docking camera, the race leaderboard, phone alerts and sound effects. Nothing about training changed, so a Pi that's already training just keeps going after updating.
+
+### 14. Racing the AI on an easy level, it ran out of time
+**Problem:** After lots of practice on level 7, the newest AI pilot ran out of time when raced on level 2, 3 or 4. In testing, it timed out on level 3.
+**Cause:** Level 7 gives 5 minutes, so the AI learned to fly slowly and carefully. Easier levels only give 2 minutes. AI scientists call this *forgetting*: practicing only one thing can make you worse at others.
+**Fix:** Races and then vs now on an easier level now use **the pilot that mastered that level**, saved in the highlight reel. In testing, those pilots docked on levels 2, 3, 4, 5 and 6.
+
+### 15. The docking camera said "PORT NOT IN VIEW" while docked
+**Problem:** Right at the moment of docking, the camera lost the target.
+**Cause:** The camera was at the very tip of the nose. The docking target's cross stands on a post in front of the port, so in the last half meter the cross was *behind* the camera.
+**Fix:** The camera now sits 1.5 m back, inside the capsule, like real docking cameras do. At docking, the target fills the view with the cross in the middle.
+
+### 16. The exhaust in the split screen used the wrong camera
+**Problem:** In then vs now, both capsules' exhaust was drawn with one camera, so the puffs would have appeared in the wrong places. (This was caught by reading the code before testing.)
+**Fix:** Each half of the screen now has its own exhaust and sparks.
+
+### 17. The lens flare looked like dirt
+**Problem:** Faint circles meant to look like a camera lens flare looked like gray smudges on the screen.
+**Fix:** They were removed. The Sun's glow looks better without them.
+
+### 18. On phones, "DOCKED!" was hidden behind the docking camera
+**Fix:** On small screens, the banner now shows higher up.
+
+### 19. Phone alerts couldn't be tested on the build computer
+**Problem:** The computer used to build this can't reach ntfy.sh (the same as with the ISS tracker), so the alert gave `403 Forbidden`.
+**Fix:** Everything else about alerts was tested, and the error shows clearly on the page. Use **Send a test** on the Pi to check the real thing.

@@ -22,7 +22,11 @@ sudo systemctl restart dockingai       # restart it (it keeps its progress)
 | "Waiting for the first generation…" for a long time | The first generation takes a few seconds. If it never changes, check the log. |
 | The badge says **🌡️ Cooling down** | The Pi got hotter than the limit (75 °C), so training is resting. It starts again when it's 8 °C cooler. A case with a fan helps. Check with `vcgencmd measure_temp`. |
 | The badge says **⏸ Paused** | Press **▶️ Resume training** at the top. |
-| The keys don't fly the capsule in Race mode | Click on the game first, and make sure you pressed **Start race**. |
+| The keys don't fly the capsule in Race mode | Click on the game first, and make sure you pressed **Start race**. If you were typing your name, click the game again. |
+| No sound | Press **🔇 Sound off** at the top to turn it on, and check the volume. Browsers only play sound after you've clicked the page once. |
+| No phone alerts | Check the topic in the ntfy app matches the page exactly, that **Send milestone alerts** is ticked, and press **Send a test**. The Pi needs internet for alerts. |
+| The swarm or then vs now says "Wait for the next generation" | Right after a restart, it needs one generation to finish first. Try again in a few seconds. |
+| The page looks slow or choppy on an old phone | The realistic graphics take some work. Try a laptop, or turn off the docking camera. |
 
 ## Training
 | Problem | Fix |
