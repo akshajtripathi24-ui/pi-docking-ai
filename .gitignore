@@ -1,0 +1,6 @@
+# Made on your Pi while it trains. Never uploaded to GitHub.
+data/
+config.json
+__pycache__/
+*.pyc
+*.tmp

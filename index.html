@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pi Docking AI</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛸</text></svg>">
+<style>
+:root{--bg:#070b16;--card:#0f172a;--line:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--accent:#22d3ee;--good:#4ade80;--warn:#fbbf24;--bad:#f87171;--best:#3987e5;--avg:#d95926}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#0b1430 0%,var(--bg) 60%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:20px;margin:0;font-weight:800}
+.pill{font-size:12px;padding:4px 10px;border-radius:999px;background:#0b2530;color:var(--accent);border:1px solid #155e75}
+.pill.warn{background:#2a1f05;color:var(--warn);border-color:#854d0e}
+.pill.off{background:#1f2937;color:var(--muted);border-color:#334155}
+header .right{margin-left:auto}
+main{max-width:1200px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:2fr 1fr}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.card h2{font-size:15px;margin:0 0 12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.full{grid-column:1/-1}
+.muted{color:var(--muted);font-size:14px}
+button,select{font-family:inherit}
+button{background:var(--accent);color:#04131a;border:0;border-radius:8px;padding:8px 13px;font-weight:800;cursor:pointer;font-size:14px}
+button.ghost{background:transparent;color:var(--accent);border:1px solid #155e75}
+button.small{padding:5px 10px;font-size:13px}
+button:disabled{opacity:.4;cursor:default}
+select,input[type=number]{padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:#0b1222;color:var(--text);font-size:14px}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.tabs button.on{background:#0b2530;color:var(--accent);border-color:#155e75}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#view{width:100%;display:block;border-radius:10px;background:#02040b;touch-action:none}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#0b1222;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.stat .k{font-size:12px;color:var(--muted)}.stat .v{font-size:19px;font-weight:800;margin-top:2px}
+.big{font-size:38px;font-weight:900;color:var(--accent);line-height:1.1}
+.levels{display:flex;gap:5px;margin:8px 0 4px}
+.levels span{flex:1;height:8px;border-radius:4px;background:#1e293b}
+.levels span.done{background:var(--accent)}.levels span.now{background:#155e75;box-shadow:0 0 0 1px var(--accent) inset}
+.pad{display:none;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;user-select:none;-webkit-user-select:none}
+.pad button{padding:14px 0;font-size:18px;background:#0b2530;color:var(--accent);border:1px solid #155e75;touch-action:none}
+.pad button.held{background:var(--accent);color:#04131a}
+#brain svg{width:100%;height:auto;display:block}
+#brain text{fill:var(--muted);font-size:15px;font-family:inherit}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.chart .axis{fill:var(--muted);font-size:11px}.chart .gridl{stroke:#1e293b;stroke-width:1}
+.tip{position:absolute;pointer-events:none;background:#0b1222;border:1px solid #334155;border-radius:8px;padding:6px 9px;font-size:12px;white-space:nowrap;display:none;color:var(--text)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin:2px 0 6px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.list{list-style:none;padding:0;margin:0}.list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.list li .sub{display:block;font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:120px}
+.row input{width:100%}
+.msg{font-size:13px;margin-top:8px;min-height:18px}
+kbd{background:#0b1222;border:1px solid #334155;border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:12px;font-family:inherit}
+details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:8px}
+table{border-collapse:collapse;font-size:13px;width:100%}td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛸 Pi Docking AI</h1>
+  <span class="pill" id="status">Connecting…</span>
+  <div class="right"><button class="ghost small" id="pause">⏸️ Pause training</button></div>
+</header>
+<main>
+  <section class="card">
+    <div class="tabs"><button id="tabwatch" class="on">👀 Watch the AI</button><button id="tabrace">🎮 Race the AI</button></div>
+    <canvas id="view" width="800" height="480" aria-label="The capsule and the space station"></canvas>
+    <div class="bar" id="watchbar">
+      <button class="small" id="play">⏸️</button>
+      <button class="ghost small" id="again">⟲ Replay</button>
+      <select id="speed" aria-label="Replay speed"><option value="1">1× speed</option><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option><option value="16">16×</option></select>
+      <select id="which" aria-label="Which flight to watch" style="flex:1;min-width:180px"><option value="latest">Latest champion (updates by itself)</option></select>
+    </div>
+    <div id="racebar" style="display:none">
+      <div class="bar">
+        <select id="racelevel" aria-label="Level to race"></select>
+        <select id="racespeed" aria-label="Game speed"><option value="1">Real speed</option><option value="2" selected>2× speed</option><option value="3">3× speed</option></select>
+        <button id="racestart">🚀 Start race</button>
+      </div>
+      <p class="muted" style="margin:8px 0 0">Keys: <kbd>↑</kbd> main thrusters, <kbd>↓</kbd> brake, <kbd>←</kbd> <kbd>→</kbd> turn, <kbd>A</kbd> <kbd>D</kbd> slide sideways. The see-through capsule is the AI. Touch the port gently, straight and centered!</p>
+      <div class="pad" id="pad">
+        <button data-k="side-">◀ slide</button><button data-k="fwd">▲ thrust</button><button data-k="side+">slide ▶</button>
+        <button data-k="turnL">↺ turn</button><button data-k="rev">▼ brake</button><button data-k="turnR">turn ↻</button>
+      </div>
+      <div class="msg" id="raceresult"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Training</h2>
+    <div class="muted">Generation</div>
+    <div class="big" id="gen">-</div>
+    <div class="muted" style="margin-top:8px">Level <b id="lvlnum" style="color:var(--text)">-</b>: <span id="lvlname"></span></div>
+    <div class="levels" id="lvlbar"></div>
+    <div class="muted" id="lvlnote" style="font-size:12px"></div>
+    <div class="stats" style="margin-top:12px">
+      <div class="stat"><div class="k">Docking attempts so far</div><div class="v" id="attempts">-</div></div>
+      <div class="stat"><div class="k">Champion docks (last 20 gens)</div><div class="v" id="success">-</div></div>
+      <div class="stat"><div class="k">First docking</div><div class="v" id="first">-</div></div>
+      <div class="stat"><div class="k">Best score ever</div><div class="v" id="bestever">-</div></div>
+      <div class="stat"><div class="k">Time spent learning</div><div class="v" id="ttime">-</div></div>
+      <div class="stat"><div class="k">Speed</div><div class="v" id="gpm">-</div></div>
+      <div class="stat"><div class="k">Pi temperature</div><div class="v" id="temp">-</div></div>
+      <div class="stat"><div class="k">Brains per generation</div><div class="v" id="popsize">-</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🧠 Inside the AI's brain</h2>
+    <div id="brain"><p class="muted">Loading…</p></div>
+    <p class="muted" style="margin:8px 0 0">Left: what the AI senses. Middle: its hidden neurons. Right: the thrusters it fires. <span style="color:var(--best)">Blue</span> lines push a neuron up, <span style="color:var(--avg)">orange</span> lines push it down, and thicker lines matter more. Bright neurons are the ones "firing" right now.</p>
+  </section>
+
+  <section class="card">
+    <h2>📼 Highlight reel</h2>
+    <ul class="list" id="milestones"><li class="muted">Milestones show up here as the AI learns.</li></ul>
+  </section>
+
+  <section class="card full">
+    <h2>📈 Learning progress</h2>
+    <div class="legend"><span><i style="background:var(--best)"></i>Best pilot's score</span><span><i style="background:var(--avg)"></i>Average pilot's score</span></div>
+    <div class="chart" id="scorechart"></div>
+    <p class="muted" style="margin:6px 0 14px">Scores: up to 65 for getting close, 70–95 for touching the port too hard or crooked, and 100+ for a real docking. The dashed lines are level-ups.</p>
+    <h2 style="font-size:13px">Share of all attempts that docked (%)</h2>
+    <div class="chart" id="dockchart"></div>
+    <details><summary>Show the numbers (last 15 generations)</summary><div id="numbers"></div></details>
+  </section>
+
+  <section class="card">
+    <h2>🧪 Experiments</h2>
+    <p class="muted">Change how evolution works, then press <b>Start over</b> to train a brand-new AI with your settings. What happens with 4 neurons instead of 12? Or with huge mutations? See the <a style="color:var(--accent)" href="https://github.com/akshajtripathi24-ui/pi-docking-ai/blob/main/docs/04-experiments.md" target="_blank">experiments guide</a>.</p>
+    <div class="row">
+      <div><label for="xpop">Brains per generation</label><input type="number" id="xpop" min="10" max="200"></div>
+      <div><label for="xhid">Hidden neurons</label><input type="number" id="xhid" min="2" max="32"></div>
+      <div><label for="xrate">Mutation chance (0–1)</label><input type="number" id="xrate" min="0.01" max="1" step="0.01"></div>
+      <div><label for="xamt">Mutation size</label><input type="number" id="xamt" min="0.01" max="2" step="0.05"></div>
+    </div>
+    <button id="reset" style="margin-top:12px">⚠️ Start over</button>
+    <div class="row" style="margin-top:14px">
+      <div><label for="xcores">Processor cores to use (restart needed)</label><input type="number" id="xcores" min="1" max="4"></div>
+      <div><label for="xtemp">Rest when hotter than (°C)</label><input type="number" id="xtemp" min="50" max="80"></div>
+    </div>
+    <button class="ghost" id="savepi" style="margin-top:12px">Save</button>
+    <div class="msg" id="xmsg"></div>
+  </section>
+
+  <section class="card">
+    <h2>How it learns</h2>
+    <p class="muted"><b style="color:var(--text)">1.</b> A generation of pilots, each with a tiny random brain, tries to dock from the same starting spots.</p>
+    <p class="muted"><b style="color:var(--text)">2.</b> Each pilot gets a score. Getting close helps, a gentle touch is better, and docking is best.</p>
+    <p class="muted"><b style="color:var(--text)">3.</b> The best pilots survive. The rest are replaced by their "children": mixed brains with small random changes.</p>
+    <p class="muted"><b style="color:var(--text)">4.</b> Repeat, thousands of times. Nobody tells it how to fly. It figures it out by trial and error, like evolution in nature.</p>
+    <p class="muted">When the best pilot docks every time for 3 generations in a row, it moves up a level. <a style="color:var(--accent)" href="https://github.com/akshajtripathi24-ui/pi-docking-ai/blob/main/docs/02-how-the-ai-learns.md" target="_blank">More about how it works</a></p>
+  </section>
+</main>
+<footer>A student project. Not affiliated with NASA. The physics is simplified (no gravity or orbit effects). <a href="https://github.com/akshajtripathi24-ui/pi-docking-ai" target="_blank">Code and guide on GitHub</a></footer>
+<script>
+const $ = id => document.getElementById(id);
+const api = (p, opt) => fetch(p, opt).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j; });
+const post = (p, body) => api(p, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
+const store = {get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fmtDur = s => s < 60 ? Math.round(s) + ' s' : s < 3600 ? Math.round(s / 60) + ' min' : s < 86400 ? (s / 3600).toFixed(1) + ' h' : (s / 86400).toFixed(1) + ' days';
+const RESULT = {docked: '✅ DOCKED!', bumped: '💥 Hit the port too hard (or crooked)', crashed: '💥 Crashed into the station', lost: '💫 Lost in space', timeout: '⏱️ Out of time'};
+let C = null;   // the game's rules, from the Pi
+
+// ---------------------------------------------------------------- the physics (the same as sim.py, so you can fly too)
+const nose = s => [s.x - C.nose * Math.sin(s.a), s.y + C.nose * Math.cos(s.a)];
+const lim = s => C.levels[s.level].limits || C.game_limits;
+const tilt = s => ((s.a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+const insideStation = (px, py) => C.station.some(([x1, y1, x2, y2]) => x1 <= px && px <= x2 && y1 <= py && py <= y2);
+const maxTime = s => C.levels[s.level].time || C.max_time;
+function step(s, f, sd, r) {
+  if (s.fuel <= 0) f = sd = r = 0;
+  const cl = v => Math.max(-1, Math.min(1, v));
+  f = cl(f); sd = cl(sd); r = cl(r);
+  const push = f * C.forward * (f < 0 ? C.reverse : 1), ca = Math.cos(s.a), sa = Math.sin(s.a);
+  const ax = -sa * push + ca * sd * C.side, ay = ca * push + sa * sd * C.side;
+  s.w += r * C.turn * C.dt; s.a += s.w * C.dt;
+  s.vx += ax * C.dt; s.vy += ay * C.dt; s.x += s.vx * C.dt; s.y += s.vy * C.dt;
+  s.fuel = Math.max(0, s.fuel - (Math.abs(f) + 0.5 * Math.abs(sd) + 0.3 * Math.abs(r)) * C.fuel_rate * C.dt);
+  s.t += C.dt;
+  return [f, sd, r];
+}
+function contactQuality(s) { const q = contactScores(s); return 0.5 * q.reduce((a, b) => a + b) / q.length + 0.5 * Math.min(...q); }
+function contactScores(s) {
+  const [nx] = nose(s), L = lim(s);
+  return [[Math.max(0, s.vy), L.speed], [Math.abs(nx), L.offset], [Math.abs(s.vx), L.side_speed], [Math.abs(tilt(s)), L.angle * Math.PI / 180], [Math.abs(s.w), L.spin]]
+    .map(([v, l]) => Math.min(1, l / Math.max(v, 1e-9)));
+}
+function check(s) {
+  const [nx, ny] = nose(s);
+  if (ny >= 0 && Math.abs(nx) <= 3 && ny < 1) return Math.min(...contactScores(s)) >= 1 ? 'docked' : 'bumped';
+  if (insideStation(nx, ny) || insideStation(s.x, s.y)) return 'crashed';
+  if (Math.hypot(s.x, s.y) > C.lost) return 'lost';
+  if (s.t >= maxTime(s)) return 'timeout';
+  return null;
+}
+function finalScore(s, result, d0, dmin) {
+  const [nx, ny] = nose(s), dist = Math.hypot(nx, ny), speed = Math.hypot(s.vx, s.vy);
+  if (result === 'docked') return 100 + 20 * s.fuel / 100 + 10 * (1 - s.t / maxTime(s));
+  if (result === 'bumped') return 70 + 25 * contactQuality(s);
+  let sc = 30 * (1 - Math.min(1, dmin / d0)) + 30 * Math.exp(-dist / 8) / (1 + 3 * speed) + 5 * Math.exp(-dist / 8) * Math.max(0, Math.cos(s.a));
+  return result === 'crashed' || result === 'lost' ? sc * 0.5 : sc;
+}
+const senses = s => { const [nx, ny] = nose(s); return [nx / 50, ny / 50, s.vx / 2, s.vy / 2, Math.sin(s.a), Math.cos(s.a), s.w, s.fuel / 100]; };
+function think(w, H, inp) {   // the same tiny neural network as brain.py
+  let k = 0; const hid = [], out = [];
+  for (let j = 0; j < H; j++) { let t = w[k + C.inputs]; for (let i = 0; i < C.inputs; i++) t += w[k + i] * inp[i]; hid.push(Math.tanh(t)); k += C.inputs + 1; }
+  for (let o = 0; o < C.outputs; o++) { let t = w[k + H]; for (let i = 0; i < H; i++) t += w[k + i] * hid[i]; out.push(Math.tanh(t)); k += H + 1; }
+  return {hid, out};
+}
+const fromPath = (p, level, t) => ({x: p[0], y: p[1], a: p[2], vx: p[3], vy: p[4], w: p[5], fuel: p[9], f: p[6], sd: p[7], r: p[8], level, t});
+
+// ---------------------------------------------------------------- drawing
+const cv = $('view'), g = cv.getContext('2d');
+let W = 800, H = 480, cam = {x: 0, y: -20, half: 40};
+const stars = Array.from({length: 160}, () => [Math.random(), Math.random(), Math.random() * 1.3 + 0.2]);
+function resize() {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 800;
+  W = w; H = Math.round(Math.max(300, Math.min(560, w * 0.62)));
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + 'px';
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+function aimCamera(points, instant) {   // keep the capsule(s) and the port in view, zooming in for the close-up
+  let x1 = -6, x2 = 6, y1 = -6, y2 = 14;
+  points.forEach(([x, y]) => { x1 = Math.min(x1, x - 6); x2 = Math.max(x2, x + 6); y1 = Math.min(y1, y - 6); y2 = Math.max(y2, y + 6); });
+  const half = Math.max((x2 - x1) / 2, (y2 - y1) / 2 * W / H, 12), cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+  const k = instant ? 1 : 0.06;
+  cam.x += (cx - cam.x) * k; cam.y += (cy - cam.y) * k; cam.half += (half - cam.half) * k;
+}
+const S = () => W / 2 / cam.half;                       // pixels per meter
+const sx = x => W / 2 + (x - cam.x) * S(), sy = y => H / 2 - (y - cam.y) * S();
+function drawScene() {
+  g.fillStyle = '#02040b'; g.fillRect(0, 0, W, H);
+  stars.forEach(([x, y, r]) => { g.fillStyle = `rgba(255,255,255,${0.25 + r * 0.4})`; g.fillRect(x * W, y * H, r, r); });
+  const glow = g.createRadialGradient(W / 2, H * 2.3, H * 1.5, W / 2, H * 2.3, H * 1.85);   // Earth, far below
+  glow.addColorStop(0, 'rgba(30,111,168,.55)'); glow.addColorStop(0.8, 'rgba(13,58,102,.25)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  const k = S();
+  C.panels.forEach(([x1, y1, x2, y2]) => {     // solar panels
+    g.fillStyle = '#16305e'; g.fillRect(sx(x1), sy(y2), (x2 - x1) * k, (y2 - y1) * k);
+    g.strokeStyle = '#2b4d8c'; g.lineWidth = 1;
+    for (let x = x1; x <= x2; x += 2.5) { g.beginPath(); g.moveTo(sx(x), sy(y1)); g.lineTo(sx(x), sy(y2)); g.stroke(); }
+  });
+  C.station.forEach(([x1, y1, x2, y2], i) => { g.fillStyle = i === 0 ? '#cbd5e1' : '#64748b'; g.fillRect(sx(x1), sy(y2), (x2 - x1) * k, (y2 - y1) * k); });
+  g.setLineDash([4, 6]); g.strokeStyle = 'rgba(251,191,36,.35)'; g.lineWidth = 1;   // the approach line
+  g.beginPath(); g.moveTo(sx(0), sy(0)); g.lineTo(sx(0), sy(-400)); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#fbbf24'; g.fillRect(sx(-0.9), sy(0.25), 1.8 * k, Math.max(3, 0.5 * k));   // the docking port
+}
+function drawCapsule(s, ghost, f, sd, r) {
+  const k = Math.max(S(), 3.2);              // never smaller than a few pixels
+  g.save(); g.translate(sx(s.x), sy(s.y)); g.rotate(-s.a); g.globalAlpha = ghost ? 0.45 : 1;
+  const flame = (x, y, dx, dy, len) => {     // a thruster firing: a little flame
+    g.fillStyle = '#fb923c'; g.beginPath();
+    g.moveTo((x - dy * 0.35) * k, -(y + dx * 0.35) * k); g.lineTo((x + dy * 0.35) * k, -(y - dx * 0.35) * k);
+    g.lineTo((x + dx * len) * k, -(y + dy * len) * k); g.closePath(); g.fill();
+  };
+  const on = 0.05;     // very gentle pushes are too small to see
+  if (f > on) flame(0, -1.6, 0, -1, 0.6 + f * 2.2);
+  if (f < -on) { flame(-0.55, 1.4, 0, 1, 0.3 - f * 0.8); flame(0.55, 1.4, 0, 1, 0.3 - f * 0.8); }
+  if (sd > on) flame(-1.25, 0, -1, 0, 0.3 + sd * 0.9);
+  if (sd < -on) flame(1.25, 0, 1, 0, 0.3 - sd * 0.9);
+  if (r > on) { flame(1.1, 1.0, 1, 0, 0.3 + r * 0.4); flame(-1.1, -1.2, -1, 0, 0.3 + r * 0.4); }
+  if (r < -on) { flame(-1.1, 1.0, -1, 0, 0.3 - r * 0.4); flame(1.1, -1.2, 1, 0, 0.3 - r * 0.4); }
+  g.fillStyle = ghost ? '#67e8f9' : '#f1f5f9';
+  g.beginPath(); g.moveTo(-1.25 * k, 1.6 * k); g.lineTo(1.25 * k, 1.6 * k); g.lineTo(0.6 * k, -2 * k); g.lineTo(-0.6 * k, -2 * k); g.closePath(); g.fill();
+  g.fillStyle = ghost ? '#0e7490' : '#0f172a'; g.fillRect(-0.35 * k, -1.4 * k, 0.7 * k, 0.5 * k);   // window
+  g.fillStyle = '#22d3ee'; g.fillRect(-1.1 * k, 1.0 * k, 2.2 * k, 0.3 * k);                       // stripe
+  g.restore();
+}
+function drawTrail(pts, color) {
+  if (pts.length < 2) return;
+  g.strokeStyle = color; g.lineWidth = 1.5; g.beginPath();
+  pts.forEach((p, i) => i ? g.lineTo(sx(p[0]), sy(p[1])) : g.moveTo(sx(p[0]), sy(p[1]))); g.stroke();
+}
+function hud(lines, s, banner) {
+  const [nx, ny] = nose(s), dist = Math.hypot(nx, ny);
+  const L = lim(s), closing = s.vy, deg = Math.abs(tilt(s)) * 180 / Math.PI;
+  const ok = (v, l) => v <= l ? '#4ade80' : '#e2e8f0';
+  const small = W < 520, fs = small ? 10 : 13, lh = fs + 4, bw = small ? 190 : 290;   // smaller on phones
+  g.font = `600 ${fs}px system-ui, sans-serif`; g.textBaseline = 'top';
+  const rows = small
+    ? [[lines[0], '#94a3b8'], [`Distance ${dist.toFixed(1)} m · time ${s.t.toFixed(0)} s`, '#e2e8f0'],
+       [`In ${closing.toFixed(2)} m/s (max ${L.speed})`, ok(Math.max(0, closing), L.speed)],
+       [`Sideways ${Math.abs(s.vx).toFixed(2)} m/s · tilt ${deg.toFixed(0)}°`, ok(Math.abs(s.vx), L.side_speed) === '#4ade80' && deg <= L.angle ? '#4ade80' : '#e2e8f0']]
+    : [...lines.map(t => [t, '#94a3b8']), [`Distance to port: ${dist.toFixed(1)} m`, '#e2e8f0'],
+       [`Coming in at: ${closing.toFixed(2)} m/s (limit ${L.speed})`, ok(Math.max(0, closing), L.speed)],
+       [`Sliding sideways: ${Math.abs(s.vx).toFixed(2)} m/s (limit ${L.side_speed})`, ok(Math.abs(s.vx), L.side_speed)],
+       [`Tilt: ${deg.toFixed(1)}° (limit ${L.angle}°)`, ok(deg, L.angle)], [`Time: ${s.t.toFixed(1)} s`, '#e2e8f0']];
+  g.fillStyle = 'rgba(2,4,11,.6)'; g.fillRect(6, 6, bw, rows.length * lh + lh + 12);
+  rows.forEach(([t, c], i) => { g.fillStyle = c; g.fillText(t, 12, 12 + i * lh); });
+  const y = 14 + rows.length * lh, gw = bw - 60;     // fuel gauge
+  g.fillStyle = '#94a3b8'; g.fillText('Fuel', 12, y);
+  g.fillStyle = '#1e293b'; g.fillRect(48, y + 2, gw, fs - 3);
+  g.fillStyle = s.fuel > 25 ? '#22d3ee' : '#f87171'; g.fillRect(48, y + 2, gw * s.fuel / 100, fs - 3);
+  if (banner) {
+    g.font = `900 ${W < 520 ? 16 : 24}px system-ui, sans-serif`; g.textAlign = 'center';
+    const w = g.measureText(banner).width + 30;
+    g.fillStyle = 'rgba(2,4,11,.75)'; g.fillRect(W / 2 - w / 2, H - 58, w, 40);
+    g.fillStyle = banner.startsWith('✅') || banner.startsWith('🏆') ? '#4ade80' : '#fbbf24'; g.fillText(banner, W / 2, H - 50); g.textAlign = 'left';
+  }
+}
+
+// ---------------------------------------------------------------- watching replays
+let mode = 'watch', replay = null, frame = 0, playing = true, lastT = 0, follow = true, pendingLatest = false, brainKey = null;
+async function loadReplay(id) {
+  try {
+    replay = await api('/api/replay?id=' + encodeURIComponent(id));
+    frame = 0; playing = true; $('play').textContent = '⏸️';
+    const pts = replay.path.map(p => [p[0], p[1]]); aimCamera(pts.slice(0, 1), true);
+    drawBrain(replay);
+  } catch (e) { replay = null; }
+}
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? '⏸️' : '▶️'; };
+$('again').onclick = () => { frame = 0; playing = true; $('play').textContent = '⏸️'; };
+$('which').onchange = () => { follow = $('which').value === 'latest'; loadReplay($('which').value); };
+function watchFrame(dt) {
+  if (!replay) { drawScene(); g.fillStyle = '#94a3b8'; g.font = '600 15px system-ui'; g.fillText('Waiting for the first generation…', 20, 30); return; }
+  const n = replay.path.length;
+  if (playing) frame = Math.min(n - 1, frame + dt / (C.dt * 1000) * +$('speed').value);
+  const i = Math.floor(frame), p = replay.path[i];
+  const s = fromPath(p, replay.level, (i + 1) * C.dt);
+  aimCamera([[s.x, s.y]]);
+  drawScene();
+  drawTrail(replay.path.slice(0, i + 1), 'rgba(34,211,238,.35)');
+  drawCapsule(s, false, s.f, s.sd, s.r);
+  const done = i >= n - 1;
+  hud([`Generation ${replay.gen} · Level ${replay.level + 1}: ${C.levels[replay.level].name}`], s, done ? RESULT[replay.result] : '');
+  updateBrain(s);
+  if (done && playing) {                       // at the end: wait 2.5 s, then the next champion (or play again)
+    playing = false;
+    setTimeout(() => {
+      if (mode !== 'watch' || replay === null || frame < n - 1) return;
+      if (follow && pendingLatest) { pendingLatest = false; loadReplay('latest'); } else { frame = 0; playing = true; }
+    }, 2500);
+  }
+}
+
+// ---------------------------------------------------------------- the brain viewer
+let brainEls = null;
+function drawBrain(r) {
+  const key = r.id + r.gen;
+  if (key === brainKey) return;
+  brainKey = key;
+  const Hn = r.hidden, w = r.weights, Wd = 640, Ht = Math.max(300, Hn * 24 + 30);
+  const xi = 175, xh = 345, xo = 480;
+  const yi = i => 20 + i * (Ht - 40) / (C.inputs - 1), yh = j => 20 + j * (Ht - 40) / Math.max(1, Hn - 1), yo = o => Ht / 2 + (o - 1) * 60;
+  let s = `<svg viewBox="0 0 ${Wd} ${Ht}" role="img" aria-label="The neural network">`;
+  const line = (x1, y1, x2, y2, wt, id) => `<line id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${wt > 0 ? '#3987e5' : '#d95926'}" stroke-width="${Math.min(4, 0.3 + Math.abs(wt) * 1.2).toFixed(2)}" stroke-opacity="0.25"/>`;
+  let k = 0;
+  for (let j = 0; j < Hn; j++) { for (let i = 0; i < C.inputs; i++) s += line(xi, yi(i), xh, yh(j), w[k + i], `l1_${j}_${i}`); k += C.inputs + 1; }
+  for (let o = 0; o < C.outputs; o++) { for (let j = 0; j < Hn; j++) s += line(xh, yh(j), xo, yo(o), w[k + j], `l2_${o}_${j}`); k += Hn + 1; }
+  for (let i = 0; i < C.inputs; i++) s += `<text x="${xi - 12}" y="${yi(i) + 4}" text-anchor="end">${C.senses[i]}</text><circle id="ni${i}" cx="${xi}" cy="${yi(i)}" r="7" fill="#1e293b" stroke="#334155"/>`;
+  for (let j = 0; j < Hn; j++) s += `<circle id="nh${j}" cx="${xh}" cy="${yh(j)}" r="7" fill="#1e293b" stroke="#334155"/>`;
+  for (let o = 0; o < C.outputs; o++) s += `<circle id="no${o}" cx="${xo}" cy="${yo(o)}" r="9" fill="#1e293b" stroke="#334155"/><text x="${xo + 16}" y="${yo(o) - 2}">${C.controls[o]}</text><text id="nv${o}" x="${xo + 16}" y="${yo(o) + 13}" style="fill:var(--text);font-weight:700">0</text>`;
+  $('brain').innerHTML = s + '</svg>';
+  brainEls = {w, Hn};
+}
+function glow(v) { const a = Math.min(1, Math.abs(v)); return v >= 0 ? `rgba(57,135,229,${0.15 + a * 0.85})` : `rgba(217,89,38,${0.15 + a * 0.85})`; }
+function updateBrain(s) {
+  if (!brainEls) return;
+  const inp = senses(s), {hid, out} = think(brainEls.w, brainEls.Hn, inp);
+  inp.forEach((v, i) => { const e = $('ni' + i); if (e) e.setAttribute('fill', glow(v)); });
+  hid.forEach((v, j) => { const e = $('nh' + j); if (e) e.setAttribute('fill', glow(v)); });
+  out.forEach((v, o) => { const e = $('no' + o); if (e) e.setAttribute('fill', glow(v)); const t = $('nv' + o); if (t) t.textContent = (Math.abs(v) < 0.05 ? 'off' : (v > 0 ? '+' : '') + Math.round(v * 100) + '%'); });
+  let k = 0;   // light up the connections that are carrying a strong signal right now
+  for (let j = 0; j < brainEls.Hn; j++) { for (let i = 0; i < C.inputs; i++) { const e = $(`l1_${j}_${i}`); if (e) e.setAttribute('stroke-opacity', Math.min(0.9, 0.08 + Math.abs(brainEls.w[k + i] * inp[i]) * 0.5).toFixed(2)); } k += C.inputs + 1; }
+  for (let o = 0; o < C.outputs; o++) { for (let j = 0; j < brainEls.Hn; j++) { const e = $(`l2_${o}_${j}`); if (e) e.setAttribute('stroke-opacity', Math.min(0.9, 0.08 + Math.abs(brainEls.w[k + j] * hid[j]) * 0.4).toFixed(2)); } k += brainEls.Hn + 1; }
+}
+
+// ---------------------------------------------------------------- racing the AI
+let race = null;
+const keys = new Set();
+const KEYMAP = {ArrowUp: 'fwd', ArrowDown: 'rev', ArrowLeft: 'turnL', ArrowRight: 'turnR', a: 'side-', A: 'side-', d: 'side+', D: 'side+'};
+window.addEventListener('keydown', e => { if (mode === 'race' && KEYMAP[e.key]) { keys.add(KEYMAP[e.key]); e.preventDefault(); } });
+window.addEventListener('keyup', e => { if (KEYMAP[e.key]) keys.delete(KEYMAP[e.key]); });
+document.querySelectorAll('#pad button').forEach(b => {
+  b.addEventListener('pointerdown', e => { keys.add(b.dataset.k); b.classList.add('held'); e.preventDefault(); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => { keys.delete(b.dataset.k); b.classList.remove('held'); }));
+});
+$('racestart').onclick = async () => {
+  $('raceresult').textContent = 'Getting the AI ready…';
+  try {
+    const c = await post('/api/challenge', {level: +$('racelevel').value});
+    const me = Object.assign({}, c.start, {fuel: 100, t: 0});
+    const [nx, ny] = nose(me);
+    race = {c, me, steps: 0, acc: 0, result: null, trail: [], d0: Math.max(1, Math.hypot(nx, ny)), dmin: Math.hypot(nx, ny), fired: [0, 0, 0]};
+    aimCamera([[me.x, me.y]], true);
+    $('raceresult').textContent = 'Go! Dock before the AI does. 🚀';
+    cv.focus && cv.focus();
+  } catch (e) { $('raceresult').textContent = '❌ ' + e.message; }
+};
+function raceFrame(dt) {
+  if (!race) { drawScene(); g.fillStyle = '#94a3b8'; g.font = '600 15px system-ui'; g.fillText('Pick a level and press Start race.', 20, 30); return; }
+  const r = race, ai = r.c.path;
+  if (!r.result) {
+    r.acc += dt / 1000 * +$('racespeed').value;
+    while (r.acc >= C.dt && !r.result) {
+      r.acc -= C.dt;
+      const f = (keys.has('fwd') ? 1 : 0) - (keys.has('rev') ? 1 : 0), sd = (keys.has('side+') ? 1 : 0) - (keys.has('side-') ? 1 : 0), tr = (keys.has('turnL') ? 1 : 0) - (keys.has('turnR') ? 1 : 0);
+      r.fired = step(r.me, f, sd, tr); r.steps++;
+      const [nx, ny] = nose(r.me); r.dmin = Math.min(r.dmin, Math.hypot(nx, ny));
+      r.trail.push([r.me.x, r.me.y]);
+      r.result = check(r.me);
+    }
+    if (r.result) finishRace();
+  }
+  const ai_i = Math.min(ai.length - 1, Math.max(0, r.steps - 1)), aiS = fromPath(ai[ai_i], r.c.level, (ai_i + 1) * C.dt);
+  aimCamera([[r.me.x, r.me.y], [aiS.x, aiS.y]]);
+  drawScene();
+  drawTrail(ai.slice(0, ai_i + 1), 'rgba(103,232,249,.25)'); drawTrail(r.trail, 'rgba(255,255,255,.35)');
+  drawCapsule(aiS, true, aiS.f, aiS.sd, aiS.r);
+  drawCapsule(r.me, false, r.fired[0], r.fired[1], r.fired[2]);
+  const aiDone = ai_i >= ai.length - 1 ? ' (AI: ' + r.c.result + ')' : '';
+  hud([`You vs the AI (generation ${r.c.gen})` + aiDone, `Level ${r.c.level + 1}: ${C.levels[r.c.level].name}`], r.me, r.result ? (r.youWin ? '🏆 You beat the AI!' : RESULT[r.result]) : '');
+}
+function finishRace() {
+  const r = race, you = finalScore(r.me, r.result, r.d0, r.dmin);
+  r.youWin = you > r.c.score;
+  const best = +(store.get('best' + r.c.level) || 0);
+  if (you > best) store.set('best' + r.c.level, you.toFixed(1));
+  $('raceresult').innerHTML = `<b>You:</b> ${esc(RESULT[r.result])} · score <b>${you.toFixed(1)}</b> · ${r.me.t.toFixed(1)} s · ${Math.round(r.me.fuel)}% fuel left<br>` +
+    `<b>AI:</b> ${esc(RESULT[r.c.result])} · score <b>${r.c.score}</b> · ${r.c.time} s<br>` +
+    (r.youWin ? '🏆 <b>You win!</b> Can you do it on a harder level?' : you === r.c.score ? 'A tie!' : '🤖 <b>The AI wins.</b> Try again!') +
+    ` <span class="muted">(Your best on this level: ${Math.max(best, you).toFixed(1)})</span>`;
+}
+
+// ---------------------------------------------------------------- tabs and the animation loop
+function setMode(m) {
+  mode = m; keys.clear();
+  $('tabwatch').classList.toggle('on', m === 'watch'); $('tabrace').classList.toggle('on', m === 'race');
+  $('watchbar').style.display = m === 'watch' ? '' : 'none'; $('racebar').style.display = m === 'race' ? '' : 'none';
+  $('pad').style.display = m === 'race' && matchMedia('(pointer: coarse)').matches ? 'grid' : 'none';
+}
+$('tabwatch').onclick = () => setMode('watch');
+$('tabrace').onclick = () => setMode('race');
+function loop(t) {
+  const dt = Math.min(100, lastT ? t - lastT : 16); lastT = t;
+  if (C) (mode === 'watch' ? watchFrame : raceFrame)(dt);
+  requestAnimationFrame(loop);
+}
+
+// ---------------------------------------------------------------- training status, charts and milestones
+let tstat = null, hist = [], lastMilestones = '', xdirty = false;
+['xpop', 'xhid', 'xrate', 'xamt', 'xcores', 'xtemp'].forEach(id => $(id).addEventListener('input', () => { xdirty = true; }));
+async function loadStatus() {
+  try { tstat = await api('/api/status'); } catch (e) { $('status').textContent = '⚠️ Can\'t reach the Pi'; $('status').className = 'pill warn'; return; }
+  const s = tstat;
+  $('status').textContent = s.hot ? `🌡️ Cooling down (${s.temp} °C)` : s.paused ? '⏸ Paused' : '● Training';
+  $('status').className = 'pill' + (s.hot ? ' warn' : s.paused ? ' off' : '');
+  $('pause').textContent = s.paused ? '▶️ Resume training' : '⏸️ Pause training';
+  $('gen').textContent = s.gen.toLocaleString();
+  $('lvlnum').textContent = `${s.level + 1} of ${s.levels.length}`; $('lvlname').textContent = s.levels[s.level];
+  $('lvlbar').innerHTML = s.levels.map((_, i) => `<span class="${i < s.level || s.mastered ? 'done' : i === s.level ? 'now' : ''}" title="Level ${i + 1}: ${esc(s.levels[i])}"></span>`).join('');
+  $('lvlnote').textContent = s.mastered ? '🏆 It has mastered every level! It keeps practicing to get faster and save fuel.' : s.streak ? `Perfect generations in a row: ${s.streak} of 3 to level up` : 'Moves up a level after 3 perfect generations in a row';
+  $('attempts').textContent = s.attempts.toLocaleString();
+  $('success').textContent = s.recent_success + '%';
+  $('first').textContent = s.first_dock_gen ? 'Gen ' + s.first_dock_gen.toLocaleString() : 'Not yet';
+  $('bestever').textContent = s.best_ever;
+  $('ttime').textContent = fmtDur(s.train_seconds);
+  $('gpm').textContent = s.gens_per_min ? s.gens_per_min + ' gens/min' : '-';
+  $('temp').textContent = s.temp == null ? '-' : s.temp + ' °C';
+  $('popsize').textContent = s.population + ' (' + s.hidden + ' neurons)';
+  if (!xdirty) {                     // don't overwrite numbers you're in the middle of changing
+    $('xpop').value = s.population; $('xhid').value = s.hidden; $('xrate').value = s.mutation_rate; $('xamt').value = s.mutation_amount;
+    $('xcores').value = s.workers; $('xtemp').value = s.max_temp;
+  }
+  if ($('racelevel').options.length !== s.levels.length)
+    $('racelevel').innerHTML = s.levels.map((n, i) => `<option value="${i}">Level ${i + 1}: ${esc(n)}</option>`).join('');
+  if (follow && replay && s.latest !== replay.id) pendingLatest = true;
+  if (!replay && s.latest) loadReplay('latest');
+}
+$('pause').onclick = async () => { await post(tstat && tstat.paused ? '/api/resume' : '/api/pause'); loadStatus(); };
+
+async function loadHistory() {
+  const since = hist.length ? hist[hist.length - 1][0] : 0;
+  let d; try { d = await api('/api/history?since=' + since); } catch (e) { return; }
+  if (d.history.length && d.history[0][0] < since) hist = [];
+  if (hist.length && tstat && tstat.gen < hist[hist.length - 1][0]) hist = [];   // it started over
+  hist = hist.concat(d.history);
+  drawCharts();
+}
+function bucket(rows, n) {     // long histories: draw at most n points (the max of best and mean of average in each bucket)
+  if (rows.length <= n) return rows;
+  const out = [], size = rows.length / n;
+  for (let b = 0; b < n; b++) {
+    const part = rows.slice(Math.floor(b * size), Math.floor((b + 1) * size));
+    if (!part.length) continue;
+    out.push([part[part.length - 1][0], part[part.length - 1][1], Math.max(...part.map(r => r[2])), part.reduce((a, r) => a + r[3], 0) / part.length,
+      part[part.length - 1][4], part.reduce((a, r) => a + r[5], 0) / part.length]);
+  }
+  return out;
+}
+function lineChart(box, rows, series, yMax, label, tick) {
+  if (!rows.length) { box.innerHTML = '<p class="muted">The chart appears after the first generation.</p>'; return; }
+  const Wd = Math.max(300, box.clientWidth || 700), Ht = 220, L = 40, R = 12, T = 10, B = 26;
+  const g0 = rows[0][0], g1 = Math.max(g0 + 1, rows[rows.length - 1][0]);
+  const X = v => L + (v - g0) / (g1 - g0) * (Wd - L - R), Y = v => T + (1 - v / yMax) * (Ht - T - B);
+  let s = `<svg viewBox="0 0 ${Wd} ${Ht}" role="img" aria-label="${esc(label)}">`;
+  for (let v = 0; v <= yMax; v += tick) { s += `<line class="gridl" x1="${L}" x2="${Wd - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="axis" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${Math.round(v)}</text>`; }
+  for (let k = 0; k <= 4; k++) { const v = Math.round(g0 + (g1 - g0) * k / 4); s += `<text class="axis" x="${X(v)}" y="${Ht - 8}" text-anchor="${k === 0 ? 'start' : k === 4 ? 'end' : 'middle'}">${k === 0 ? 'Gen ' : ''}${v.toLocaleString()}</text>`; }
+  (tstat ? tstat.level_ups : []).forEach(([gen, lv]) => {
+    if (gen < g0 || gen > g1) return;
+    s += `<line x1="${X(gen)}" x2="${X(gen)}" y1="${T}" y2="${Ht - B}" stroke="#64748b" stroke-dasharray="3 4"/><text class="axis" x="${X(gen) + 3}" y="${T + 10}">L${lv + 1}</text>`;
+  });
+  series.forEach(([col, color]) => { s += `<polyline fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" points="${rows.map(r => X(r[0]).toFixed(1) + ',' + Y(Math.min(yMax, r[col])).toFixed(1)).join(' ')}"/>`; });
+  s += `<line class="cx" x1="0" x2="0" y1="${T}" y2="${Ht - B}" stroke="#94a3b8" style="display:none"/></svg><div class="tip"></div>`;
+  box.innerHTML = s;
+  const svg = box.querySelector('svg'), tip = box.querySelector('.tip'), cx = box.querySelector('.cx');
+  svg.addEventListener('pointermove', e => {
+    const rc = svg.getBoundingClientRect(), x = (e.clientX - rc.left) / rc.width * Wd;
+    const r = rows.reduce((a, b) => Math.abs(X(b[0]) - x) < Math.abs(X(a[0]) - x) ? b : a);
+    cx.setAttribute('x1', X(r[0])); cx.setAttribute('x2', X(r[0])); cx.style.display = '';
+    tip.innerHTML = `<b>Generation ${r[0].toLocaleString()}</b> (level ${r[1] + 1})<br>` + series.map(([col, color, name]) => `<span style="color:${color}">●</span> ${name}: ${(+r[col]).toFixed(1)}`).join('<br>');
+    tip.style.display = 'block';
+    tip.style.left = Math.min(rc.width - tip.offsetWidth, Math.max(0, X(r[0]) / Wd * rc.width - tip.offsetWidth / 2)) + 'px'; tip.style.top = '0px';
+  });
+  svg.addEventListener('pointerleave', () => { tip.style.display = 'none'; cx.style.display = 'none'; });
+}
+function drawCharts() {
+  const rows = bucket(hist, 500);
+  lineChart($('scorechart'), rows, [[2, '#3987e5', 'Best'], [3, '#d95926', 'Average']], 150, 'Score per generation', 25);
+  lineChart($('dockchart'), rows, [[5, '#3987e5', 'Attempts that docked (%)']], 100, 'Share of attempts that docked', 25);
+  $('numbers').innerHTML = '<table><tr><th>Gen</th><th>Level</th><th>Best</th><th>Average</th><th>Champion docked</th><th>All docked</th></tr>' +
+    hist.slice(-15).reverse().map(r => `<tr><td>${r[0]}</td><td>${r[1] + 1}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]} of 4</td><td>${r[5]}%</td></tr>`).join('') + '</table>';
+}
+let chartW = 0;
+window.addEventListener('resize', () => { const w = $('scorechart').clientWidth; if (w !== chartW) { chartW = w; drawCharts(); } });
+
+async function loadMilestones() {
+  let d; try { d = await api('/api/milestones'); } catch (e) { return; }
+  const key = JSON.stringify(d.milestones);
+  if (key === lastMilestones) return;
+  lastMilestones = key;
+  const ms = d.milestones.slice().reverse();
+  $('milestones').innerHTML = ms.length ? ms.map(m => `<li><span>${esc(m.title)}<span class="sub">Generation ${m.gen.toLocaleString()} · level ${m.level + 1} · ${esc((RESULT[m.result] || m.result).replace('!', ''))}</span></span><button class="ghost small" data-k="${esc(m.key)}">▶ Watch</button></li>`).join('')
+    : '<li class="muted">Milestones show up here as the AI learns.</li>';
+  const sel = $('which'), cur = sel.value;
+  sel.innerHTML = '<option value="latest">Latest champion (updates by itself)</option>' + d.milestones.map(m => `<option value="${esc(m.key)}">${esc(m.title)} (gen ${m.gen})</option>`).join('');
+  sel.value = [...sel.options].some(o => o.value === cur) ? cur : 'latest';
+}
+$('milestones').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  setMode('watch'); $('which').value = b.dataset.k; follow = false; loadReplay(b.dataset.k);
+  $('view').scrollIntoView({behavior: 'smooth', block: 'center'});
+});
+
+$('reset').onclick = async () => {
+  if (!confirm('Start over with a brand-new AI? All the training so far will be erased. This can\'t be undone.')) return;
+  try {
+    await post('/api/reset', {population: +$('xpop').value, hidden: +$('xhid').value, mutation_rate: +$('xrate').value, mutation_amount: +$('xamt').value});
+    hist = []; replay = null; brainKey = null; lastMilestones = ''; follow = true; $('which').value = 'latest'; xdirty = false;
+    $('xmsg').textContent = '✅ Started over. Generation 1 is on its way!';
+    loadStatus(); loadHistory(); loadMilestones();
+  } catch (e) { $('xmsg').textContent = '❌ ' + e.message; }
+};
+$('savepi').onclick = async () => {
+  try { await post('/api/settings', {workers: +$('xcores').value, max_temp: +$('xtemp').value}); xdirty = false; $('xmsg').textContent = '✅ Saved. A change in cores starts after: sudo systemctl restart dockingai'; }
+  catch (e) { $('xmsg').textContent = '❌ ' + e.message; }
+};
+
+// ---------------------------------------------------------------- start
+(async () => {
+  resize();
+  try { C = await api('/api/config'); } catch (e) { $('status').textContent = '⚠️ Can\'t reach the Pi'; return; }
+  await loadStatus(); loadHistory(); loadMilestones();
+  requestAnimationFrame(loop);
+  setInterval(loadStatus, 2000);
+  setInterval(loadHistory, 5000);
+  setInterval(loadMilestones, 10000);
+})();
+</script>
+</body>
+</html>
