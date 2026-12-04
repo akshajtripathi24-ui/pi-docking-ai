@@ -1,5 +1,7 @@
 # 🛸 Pi Docking AI
 
+**🌐 Project page:** [akshajtripathi24-ui.github.io/pi-docking-ai](https://akshajtripathi24-ui.github.io/pi-docking-ai/) (train your own docking AI and race it, right in your browser)
+
 A Raspberry Pi that **teaches itself to dock a space capsule with a space station**, with no human help and no training data. It practices day and night, and you watch it learn in your browser: from spinning wildly and crashing to gliding into the docking port at walking speed.
 
 It uses **evolution** and **tiny neural networks**, written from scratch in plain Python. You only need the Pi. There are no packages to install and no extra hardware.
