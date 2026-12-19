@@ -45,6 +45,19 @@ It uses **evolution** and **tiny neural networks**, written from scratch in plai
 | 6 | [Build log: problems we hit](docs/06-build-log.md) | The real problems that came up while building this, and how they were fixed |
 | 7 | [More ways to watch (and play)](docs/07-more-ways-to-watch.md) | Swarm, then vs now, the docking camera, the leaderboard, phone alerts and sound |
 
+## What you need
+| Part | Why | Where to get it |
+|---|---|---|
+| **Raspberry Pi 4 (4 GB)** | It trains on 3 of the Pi 4's 4 cores, at low priority. | [Raspberry Pi 4 ↗](https://www.raspberrypi.com/products/raspberry-pi-4-model-b/) |
+| **32GB microSD card** | Raspberry Pi OS, the code and the saved brains | [Raspberry Pi SD cards ↗](https://www.raspberrypi.com/products/sd-cards/) |
+| Official 15 W power supply | The USB-C one made for the Pi 4. It runs all day and night. | [15 W power supply ↗](https://www.raspberrypi.com/products/type-c-power-supply/) |
+| Case with a fan | It works the Pi hard, so the fan matters. Training rests if the Pi gets hotter than 75 °C. | [Pi 4 case with fan ↗](https://www.amazon.com/s?k=Raspberry+Pi+4+case+with+fan) |
+| Heatsinks | Small stick-on heatsinks for the chips | [Pi 4 heatsinks ↗](https://www.amazon.com/s?k=Raspberry+Pi+4+heatsink+set) |
+| Micro-HDMI cable | To plug the Pi 4 into a screen (first start only, if you skip Wi-Fi and SSH in Raspberry Pi Imager) | [Micro-HDMI cable ↗](https://www.raspberrypi.com/products/micro-hdmi-to-standard-hdmi-a-cable/) |
+| Home Wi-Fi | To watch it learn from any phone, tablet or computer |  |
+
+*Links: the official page for Raspberry Pi parts. The small parts are made by lots of brands, so those links are a store search: any brand works.*
+
 ## Quick install (if your Pi is already set up)
 
 Run these on the Pi, one line at a time:
