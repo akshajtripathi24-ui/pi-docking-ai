@@ -58,6 +58,11 @@ It uses **evolution** and **tiny neural networks**, written from scratch in plai
 
 *Links: the official page for Raspberry Pi parts. The small parts are made by lots of brands, so those links are a store search: any brand works.*
 
+### 🧰 Or buy it as a kit
+- [CanaKit Raspberry Pi 4 Starter Kit (4 GB) ↗](https://www.canakit.com/raspberry-pi-4-starter-kit.html): a Raspberry Pi 4 (4 GB), a 32GB microSD card, a case with a fan, heatsinks, a 3.5 A power supply and a micro-HDMI cable: everything on this list.
+
+*Kits change what's inside from time to time, so check the listing before you buy.*
+
 ## Quick install (if your Pi is already set up)
 
 Run these on the Pi, one line at a time:
